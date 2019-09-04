@@ -14,3 +14,5 @@ Health checks:
 ```
 curl https://hostname/hub/health
 ```
+
+See https://jupyterhub.readthedocs.io/en/stable/changelog.html?highlight=health
