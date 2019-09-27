@@ -3,10 +3,10 @@ DIVA config:
 ```
 import os
 
-# RUN AS DIFFERENT USER FROM 1000:
+# RUN AS DIFFERENT USER FROM 1000 (not needed in most cases!)
 # https://groups.google.com/forum/#!topic/jupyter/-VJXHy5hnfM
-c.DockerSpawner.extra_create_kwargs = {'user' : '0'}
-c.DockerSpawner.environment = {'NB_UID' : 'xxx'}
+#c.DockerSpawner.extra_create_kwargs = {'user' : '0'}
+#c.DockerSpawner.environment = {'NB_UID' : 'xxx'}
 
 # Use this
 # https://jupyterhub.readthedocs.io/en/stable/api/app.html#jupyterhub.app.JupyterHub.base_url
