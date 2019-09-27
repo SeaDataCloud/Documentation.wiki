@@ -69,9 +69,9 @@ docker login registry-sdc.argo.grnet.gr
 docker network create vre
 ```
 
+**Dashboard**
 
-
-* Download and unpack the mysql init script (by AWI) - download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
+* Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
 mkdir mysql_resources
@@ -80,23 +80,23 @@ wget <docker-entrypoint-initdb.d> # permissions?
 cd ..
 ```
 
-Changes in docker-compose.yml:
+Changes in the "dashboard" section of docker-compose.yml:
 
 * Mount ssh keys into the dashboard container in docker-compose.yml
 * Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
 * Adapt env variable `UNITY_REDIRECT=manatee.abc.org/vre_login/callback`
 * Adapt the env variable `FORCE_ROOT_URL=manatee.abc.org`
 
-Other steps:
+**Authentication**
 
 * Register the client as an OAuth client - ?
 
 
-1. Deploying NextCloud
+**NextCloud**
 
-* Make directory, readable+writeable by uid 33
+* For NextCloud, make directory, readable+writeable by uid 33
 * Deploy backup routine for this dir (e.g. cronjob with rsync)
-* Changes in docker-compose.yml:
+* Changes in the "workspace" section of docker-compose.yml:
 
   * Add this server's FQDN to `trusted_domains` and to `overwritehost`
   * Add the data directory to the volume mounts
