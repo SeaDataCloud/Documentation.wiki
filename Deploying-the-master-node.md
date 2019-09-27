@@ -90,7 +90,7 @@ cd ..
 
 Changes in the "dashboard" section of docker-compose.yml:
 
-* Mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "../SECURITY/ssl/certs/cert_and_chain.crt" and "../SECURITY/ssl/private/priv.key".
+* Bind-mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 * (Any permission change needed for the SSL certs???)
 * Mount the _mysql_data_ directory as read-write to `/var/lib/mysql/`
 * Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
@@ -118,9 +118,9 @@ Future: There will be just one proxy
 
 * Download the nginx config files "nginx_dashboard.conf" and "nginx_workspace.conf"   (currently: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts)
 
-* Changes in docker-compose.yml:
+Changes in docker-compose.yml:
 
-  * Mount ssh keys into the proxy container in docker-compose.yml
+* Bind-mount ssh keys into the proxy containers in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 
 
 **Synchronization service**
@@ -139,6 +139,7 @@ Unfortunately, currently it is necessary to rebuild the image, as the remote ser
 Changes to docker-compose:
 
 * Bind-mount the nextcloud data to `/srv/syncer/source/`, by adapting the path "/path/to/nextcloud_data" so it matches the path to the NextCloud data on your machine.
+* Bind-mount ssh keys into the container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 * Bind-mount the ssh private key (with which you can ssh-login to the service machines) to "/srv/syncer/KEYS/privkey", by adapting the path "./KEYS/vre-rsync-key" so it points to your private key on your system.
 * Adapt the env variable `HOST=manatee` to point to your own host (so that the service knows when to do a local sync)
 * Adapt the env variable `LOCAL_URL_FOR_FORM`: No longer needed, this was for testing using an actual form...
