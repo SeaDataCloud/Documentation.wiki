@@ -69,8 +69,13 @@ docker login registry-sdc.argo.grnet.gr
 docker network create vre
 ```
 
-**Dashboard**
+**Dashboard user database**
 
+The dashboard uses mysql for the user database. It is included in the docker-compose.
+
+* Create a directory that will be used by msql and will contain all the user data.
+* Make sure this directory is properly backed up!!!
+* TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
@@ -80,9 +85,11 @@ wget <docker-entrypoint-initdb.d> # permissions?
 cd ..
 ```
 
+
 Changes in the "dashboard" section of docker-compose.yml:
 
 * Mount ssh keys into the dashboard container in docker-compose.yml
+* Mount the _mysql_data_ directory as read-write to `/var/lib/mysql/`
 * Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
 * Adapt env variable `UNITY_REDIRECT=manatee.abc.org/vre_login/callback`
 * Adapt the env variable `FORCE_ROOT_URL=manatee.abc.org`
