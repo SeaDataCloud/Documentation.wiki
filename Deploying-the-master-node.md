@@ -90,7 +90,8 @@ cd ..
 
 Changes in the "dashboard" section of docker-compose.yml:
 
-* Mount ssh keys into the dashboard container in docker-compose.yml
+* Mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "../SECURITY/ssl/certs/cert_and_chain.crt" and "../SECURITY/ssl/private/priv.key".
+* (Any permission change needed for the SSL certs???)
 * Mount the _mysql_data_ directory as read-write to `/var/lib/mysql/`
 * Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
 * Adapt env variable `UNITY_REDIRECT=manatee.abc.org/vre_login/callback`
