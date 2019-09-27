@@ -124,13 +124,28 @@ Future: There will be just one proxy
 
 **Synchronization service**
 
-The synchronization service copies the data from NextCloud to the processing machines and back, using unison. If this machine runs also processing services (not just dashboard and nextcloud), the synchronization has to be done with a local directory too. In that case follow the steps for local sync in addition to the rest.
+The synchronization service copies the data from NextCloud to the processing machines and back, using unison. If this machine also runs processing services (not just dashboard and nextcloud), the synchronization has to be done with a local directory too. In that case follow the steps for local sync in addition to the rest.
+
+The remote nodes are all machines on which processing services are run. (TODO: If some sites have several processing nodes which share one file system, possible only one of these should be used for syncing - but this has to be tested with Sebastian, as I am not sure how the dashboard figures out where to sync to, right now).
 
 * Create OpenSSH key pair to be used to log into the remote nodes
 * Copy the public key to the remote nodes (ssh-keycopy ?)
+* Check that you can ssh-login to those nodes by using that key. The service node operators should tell you the username which you should use to login.
 * Create a HOME directory for this service and add the docker-compose into it.
+
+Unfortunately, currently it is necessary to rebuild the image, as the remote server settings are still hard-coded. Will change this as soon as possible!!! So right now, you must deploy a specific image which Merret will make once she has the info about the remote nodes.
 
 Changes to docker-compose:
 
-* Bind-mount the nextcloud data to `/srv/syncer/source/`
-* In case local sync is being used, bind-mount the local synchronization target directory to `/srv/syncer/localtarget/`
+* Bind-mount the nextcloud data to `/srv/syncer/source/`, by adapting the path "/path/to/nextcloud_data" so it matches the path to the NextCloud data on your machine.
+* Bind-mount the ssh private key (with which you can ssh-login to the service machines) to "/srv/syncer/KEYS/privkey", by adapting the path "./KEYS/vre-rsync-key" so it points to your private key on your system.
+* Adapt the env variable `HOST=manatee` to point to your own host (so that the service knows when to do a local sync)
+* Adapt the env variable `LOCAL_URL_FOR_FORM`: No longer needed, this was for testing using an actual form...
+* Adapt the env variable `WHITELIST_SERVERS`: Add all the server to which data must be synced, as comma-separated list without spaces.
+
+In case local sync is used:
+
+* Create a directory that serves as local sync target: The data will be copied here, used by the processing services here (i.e. read and written by DIVA, ODV, whatever runs on the machine).
+* In the docker-compose, bind-mount the local synchronization target directory to `/srv/syncer/localtarget/` by adapting "/path/to/localsync/nextcloud_data/" so it points to your local sync target folder.
+* The `HOST` variable in the docker-compose is important, so that the service knows when a sync is a local sync, so that it does not try connecting via SSH!
+* Installing unison or rsync is _NOT_ needed, as the sync happens entirely inside the container.
