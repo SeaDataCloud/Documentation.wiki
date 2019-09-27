@@ -69,6 +69,9 @@ services:
      - /path/to/localsync/nextcloud_data/:/srv/syncer/localtarget/
      # Public key to be used for logging in to the remote hosts:
      - ./KEYS/vre-rsync-key:/srv/syncer/KEYS/privkey:ro
+     # SSL certs:
+     - /path/to/ssl/certs/cert_and_chain.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
+     - /path/to/ssl/private/priv.key:/srv/jupyterhub/ssl/private/myhost.key:rw
    environment:
       LOCAL_SUBDIR: 'files/Work/'
       HOST: 'manatee'
