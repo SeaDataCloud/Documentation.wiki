@@ -17,23 +17,57 @@ Several smaller servers:
 In both cases:
 
 * Install: docker, docker-compose
-* Ports that need to be accessible to the world (later: towards the proxy)
+* Ports that need to be accessible to the world (later: towards the proxy):
+
+ * Port 8000 for incoming TCP connections (https), for DIVA
+
 * SSL certificates, not self-signed
 
 
 ## Steps
+
+* Login to the SeaDataCloud docker registry (see instructions for Master Node on how to do that / for the credentials, ask Themis/Merret/Sebastian)
+
+```
+docker login registry-sdc.argo.grnet.gr
+```
+
+* Create the docker-network that all services will share:  (Note to self: Do they all need to run in the same, or is that requirement outdated??)
+
+```
+docker network create vre
+```
 
 ### Synchronization
 
 * Create a linux user that will run the synchronisation, ideally uid 1000 (as DIVA etc. run as uid 1000)
 * Install: unison version *2.40* (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
 * Add the public key of the master node for login as this user
-* Create a directory on the shared file system (readable+writable by this user) where the synchronizations will be written to.
+* Create a directory on the (shared) file system (readable+writable by this user) where the synchronizations will be written to.
 * Make sure the user can log in via ssh from the master node (port 22, ...)
+* Notify the operator of the master node (running the dashboard), which username they should be using, and make sure their public key is allowed to login to the machine as that user.
 
 ### DIVA service (GHER-ULiège)
 
-* TODO
+* Pull the diva notebook image, using `docker pull abarth/divand-jupyterhub:latest`
+* Notify the operator of the master node (running the NextCloud) that this host should be in the trusted_domains.
+* Create a home directory for DIVA and add the docker-compose.yml, which needs to be adapted
+* Also add the jupyterhub_config.py, which also needs some adaptations.
+* TODO: Need crypt key??
+
+Changes in the docker-compose.yml:
+
+* Bind-mount sync target
+* Bind-mount SSL certs for https proxying
+
+* Bind-mount the sync target directory (where the NextCloud data is synced to) to "/usr/share/userdirectories/", by adapting the path "/path/to/sync_target/" so it matches the path to the sync target on your machine.
+* Bind-mount ssh key+cert into the container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
+
+Changes in the jupyterhub_config.py:
+
+* Bind-mount the user's sync folder. In the dict called `c.DockerSpawner.volumes`, adapt the path "/path/to/sync/target" so it matches the path to your sync target.
+* TODO COnt!
+
 
 ### ODV service (AWI)
 
@@ -54,4 +88,6 @@ In both cases:
 
 ## How to check if it was ok
 
-* TODO
+DIVA:
+
+* seahorse.abc.org:8000 should show the JupyterHub login page. You should be able to login using a set of test credentials (how to get them? ----xxx)
