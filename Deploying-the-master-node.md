@@ -1,6 +1,6 @@
 Last changed: Merret and Themis, 2019-09-27
 
-This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the *m*aster node), and *manatee.abc.xy* as its FQDM.
+This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the *m*aster node), and *manatee.abc.org* as its FQDM.
 
 **ALL OF THIS IS WIP!!**
 
@@ -31,11 +31,12 @@ docker-compose --version
 
 ### Dashboard and NextCloud
 
-They run in a common docker-compose.yml, which you must download and adapt (here). The modifications are listed in the steps below.
+They run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
 Start by these steps:
 
 * Create a directory to run the services
+* Download docker-compose.yml file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files)
 * Download healthcheck file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts)
 
 ```
@@ -45,7 +46,7 @@ cd $HOME
 wget <docker-compose.yml>
 
 mkdir HEALTH
-wget <healthcheck-nginx>
+wget <healthcheck-nginx.sh> # into HEALTH
 
 ```
 
@@ -58,7 +59,7 @@ docker network create vre
 
 1. Deploying dashboard
 
-* Download the mysql init script (by AWI)
+* Download the mysql init script (by AWI) - download on request, ask Sebastian or Merret
 
 ```
 mkdir mysql_resources
@@ -71,8 +72,8 @@ Changes in docker-compose.yml:
 
 * Mount ssh keys into the dashboard container in docker-compose.yml
 * Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
-* Adapt env variable `UNITY_REDIRECT=manatee.abc.xy/vre_login/callback`
-* Adapt the env variable `FORCE_ROOT_URL=manatee.abc.xy`
+* Adapt env variable `UNITY_REDIRECT=manatee.abc.org/vre_login/callback`
+* Adapt the env variable `FORCE_ROOT_URL=manatee.abc.org`
 
 Other steps:
 
@@ -82,7 +83,7 @@ Other steps:
 1. Deploying NextCloud
 
 * Make directory, readable+writeable by uid 33
-* Deploy backup routine for this dir
+* Deploy backup routine for this dir (e.g. cronjob with rsync)
 * Changes in docker-compose.yml:
 
   * Add this server's FQDN to `trusted_domains` and to `overwritehost`
