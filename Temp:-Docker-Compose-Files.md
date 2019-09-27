@@ -1,6 +1,47 @@
 * TO BE MOVED TO A PROPER REPO!
 
 
+
+
+Synchronizer
+
+```
+
+version: '3.3'
+
+services:
+  syncer:
+   image: syncer:20190926
+   restart: always
+   ports:
+    - 5000:5000
+   volumes:
+     # Source directory:
+     # Must be readable by the user who runs the syncer (33 or 999):
+     - /path/to/nextcloud_data/:/srv/syncer/source/
+     # Target directory: Only if local syncing is being used!
+     # I assume this must also be writeable by the same
+     - /path/to/localsync/nextcloud_data/:/srv/syncer/localtarget/
+     # Public key to be used for logging in to the remote hosts:
+     - ./KEYS/vre-rsync-key:/srv/syncer/KEYS/privkey:ro
+   environment:
+      LOCAL_SUBDIR: 'files/Work/'
+      HOST: 'manatee'
+      LOCAL_URL_FOR_FORM: 'manatee.abc.org' # Probably not needed anymore!
+      WHITELIST_SERVERS: 'seahorse.abc.org,seagull.xyz.org,dolphin.abc.org'
+   labels:
+    - "Synchronization using rsync or unison."
+   networks:
+      - vre
+
+networks:
+  vre
+    external: true
+
+```
+
+
+
 Dashboard, NextCloud, ...:
 
 
