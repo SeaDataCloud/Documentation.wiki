@@ -56,6 +56,13 @@ wget <healthcheck-nginx.sh> # into HEALTH
 
 ```
 
+
+* Login to the SeaDataCloud Docker Registry (for the credentials, ask Themis/Merret/Sebastian)
+
+```
+docker login registry-sdc.argo.grnet.gr
+```
+
 * Create the docker-network that all services will share:
 
 ```
