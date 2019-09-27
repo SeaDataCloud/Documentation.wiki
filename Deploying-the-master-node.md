@@ -99,7 +99,7 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 **Authentication**
 
-* Register the client as an OAuth client - ?
+* Register the client as an OAuth client: Sebastian does this, please ask him!
 
 
 **NextCloud**
