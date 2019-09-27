@@ -48,10 +48,10 @@ services:
     # Use https://workspace... if both containers are in same docker-network
     # Use https://<server> if nextcloud runs somewhere outside
     NEXTCLOUD_URL_SAMEHOST: http://workspace/remote.php/webdav/
-    NEXTCLOUD_URL: http://<FQDM>/remote.php/webdav/
+    NEXTCLOUD_URL: https://manatee.abc.org/remote.php/webdav/
     # 
     # 2. Where the VRE tells Unity/B2ACCESS to call us back during authentication
-    UNITY_REDIRECT: https://orca.dkrz.de/vre_login/unity/callback
+    UNITY_REDIRECT: https://manatee.abc.org/vre_login/unity/callback
     # 
     # 3. Where the VRE can reach the nextcloud (via SSH) to create a user during
     # registration (both local registration and Marine-ID authentication)
@@ -60,9 +60,9 @@ services:
     # 4. URLs of the VRE services
     # Must be reachable from the client, as they are integrated using iframes
     # Can be comma-separated lists
-    workspace: https://<FQDN>:8001/index.php/apps/loginviapost/login
-    diva: https://<FQDN>:8000,https://orca.dkrz.de:8000
-    import: https://<FQDN>:8191/import_service_init,https://webodv.argo.grnet.gr:8191/import_service_init
+    workspace: https://manatee.abc.org:8001/index.php/apps/loginviapost/login
+    diva: https://<orca>.abc.org:8000,https://orca.dkrz.de:8000
+    import: https://<orca>:8191/import_service_init,https://webodv.argo.grnet.gr:8191/import_service_init
     extractor: https://<FQDN>:8191/sdc,https://webodv.argo.grnet.gr:8191/sdc
     qc: https://<FQDN>:8191/quality_control_start,https://webodv.argo.grnet.gr:8191/quality_control_start
     viz: https://<FQDN>:8003,https://orca.dkrz.de:8003
@@ -81,14 +81,14 @@ services:
     # is enforced in Laravel.
     # Please include the protocol, i.e. "https://".
     # Note: Only used if REVERSE_PROXY is true.
-    FORCE_ROOT_URL: 'https://<FQDM>'
+    FORCE_ROOT_URL: 'https://manatee.abc.org'
     # 
     # 7. This makes sure that https is used in HTML links, HTML forms etc.
     # (served by Laravel) if service runs behind a reverse proxy, i.e.
     # forceScheme() is enforced in Laravel.
     # Note: Only used if REVERSE_PROXY is true.
     FORCE_SCHEME: 'https'
-    # 8. JupyterHub... Not used anymore...
+    # 8. JupyterHub... Not used anymore...??
     DIVA_HUB_KEY: 'xxx'
     #
    labels:
@@ -136,11 +136,11 @@ services:
      - vre
    environment:
     # Make sure that dashboard is allowed to access nextcloud:
-    trusted_domains: 'orca.dkrz.de,bluewhale.dkrz.de'
+    trusted_domains: 'manatee.abc.org,XXXX.dkrz.de'
     # Make sure that the automatic detection of hostnames for redirects
     # (done by nextcloud) works also if nextcloud runs behing a reverse proxy.
     # Please see: https://github.com/nextcloud/server/blob/master/config/config.sample.php#L436
-    overwritehost: 'orca.dkrz.de:8001'
+    overwritehost: 'manatee.abc.org:8001'
     overwriteprotocol: 'https'
 
   #############
