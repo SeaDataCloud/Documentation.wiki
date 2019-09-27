@@ -71,8 +71,8 @@ Changes in docker-compose.yml:
 
 * Mount ssh keys into the dashboard container in docker-compose.yml
 * Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
-* Adapt env variable `UNITY_REDIRECT=manatee.abc.ab/vre_login/callback`
-* Adapt the env variable `FORCE_ROOT_URL=manatee.abc.ac`
+* Adapt env variable `UNITY_REDIRECT=manatee.abc.xy/vre_login/callback`
+* Adapt the env variable `FORCE_ROOT_URL=manatee.abc.xy`
 
 Other steps:
 
