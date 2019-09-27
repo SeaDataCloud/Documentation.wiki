@@ -6,7 +6,7 @@ This is for the site that runs the VRE core services: Dashboard and NextCloud. T
 
 ## Prerequisites:
 
-* VM or server running Linux - Linux Debian 7
+* VM or server running Linux (the steps below are run on Linux Debian 7)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
 
 ```
