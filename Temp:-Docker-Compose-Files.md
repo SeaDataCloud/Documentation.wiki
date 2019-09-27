@@ -45,7 +45,7 @@ services:
     NUM_DISTR: 1
     #
     # 1. Where odv can reach nextcloud over WebDAV from inside the ODV container
-    # Use https://workspace... if both containers are in same docker-network
+    # Use http://workspace... if both containers are in same docker-network
     # Use https://<server> if nextcloud runs somewhere outside
     NEXTCLOUD_URL_SAMEHOST: http://workspace/remote.php/webdav/
     NEXTCLOUD_URL: https://manatee.abc.org/remote.php/webdav/
@@ -61,13 +61,13 @@ services:
     # Must be reachable from the client, as they are integrated using iframes
     # Can be comma-separated lists
     workspace: https://manatee.abc.org:8001/index.php/apps/loginviapost/login
-    diva: https://<orca>.abc.org:8000,https://orca.dkrz.de:8000
-    import: https://<orca>:8191/import_service_init,https://webodv.argo.grnet.gr:8191/import_service_init
-    extractor: https://<FQDN>:8191/sdc,https://webodv.argo.grnet.gr:8191/sdc
-    qc: https://<FQDN>:8191/quality_control_start,https://webodv.argo.grnet.gr:8191/quality_control_start
-    viz: https://<FQDN>:8003,https://orca.dkrz.de:8003
-    kill_wsodv: https://<FQDN>:8191/kill_wsodv,https://webodv.grnet.gr:8191/kill_wsodv
-    erddap: http://<FQDN>:8002/erddap,http://orca.dkrz.de:8002/erddap
+    diva: https://dolphin.abc.org:8000,https://seagull.xyz.org:8000
+    import: https://seahorse.abc.org:8191/import_service_init,https://seagull.xyz.org:8191/import_service_init
+    extractor: https://seahorse.abc.org:8191/sdc,https://seagull.xyz.org:8191/sdc
+    qc: https://seahorse.abc.org:8191/quality_control_start,https://seagull.xyz.org:8191/quality_control_start
+    viz: https://seahorse.abc.org:8003,https://seagull.xyz.org:8003
+    kill_wsodv: https://seahorse.abc.org:8191/kill_wsodv,https://seagull.xyz.org:8191/kill_wsodv
+    erddap: http://seahorse.abc.org:8002/erddap,http://seagull.xyz.org:8002/erddap
     # 
     # 5. Does the service run behind a reverse proxy?
     # If , makes sure that the FORCE_ROOT_URL is used in all HTML links,
@@ -126,7 +126,6 @@ services:
 
   workspace:
    image: registry-sdc.argo.grnet.gr/vre_workspace:20190919-1
-   #OOSTENDE OR LATER:image:  registry-sdc.argo.grnet.gr/vre_workspace:20190709-1
    volumes:
      - /path/to/nextcloud_data:/var/www/html/data:rw
    restart: always
@@ -136,7 +135,7 @@ services:
      - vre
    environment:
     # Make sure that dashboard is allowed to access nextcloud:
-    trusted_domains: 'manatee.abc.org,XXXX.dkrz.de'
+    trusted_domains: 'manatee.abc.org'
     # Make sure that the automatic detection of hostnames for redirects
     # (done by nextcloud) works also if nextcloud runs behing a reverse proxy.
     # Please see: https://github.com/nextcloud/server/blob/master/config/config.sample.php#L436
