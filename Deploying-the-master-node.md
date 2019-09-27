@@ -16,17 +16,76 @@ This is for the site that runs the VRE core services: Dashboard and NextCloud.
 
 ## Steps:
 
-1. Dashboard and NextCloud
+### Dashboard and NextCloud
 
-1.1. Deploying dashboard
+They run in a common docker-compose.yml, which you must download and adapt (here). The modifications are listed in the steps below.
 
-1.1. Deploying NextCloud
+Start by these steps:
 
-* Make directory
-* Add backup
-* Add this dir to docker-compose.yml
+* Create a directory to run the services
+* Download healthcheck files
 
-2. Deploying the synchronization tool
+```
+$HOME="somewhere"
+mkdir -p $HOME
+cd $HOME
+wget <docker-compose.yml>
+
+mkdir HEALTH
+wget <healthcheck-nginx> # into HEALTH dir
+
+```
+
+* Create the docker-network that all services will share:
+
+```
+docker network create vre
+```
+
+
+1. Deploying dashboard
+
+* Download the mysql init script (by AWI)
+
+```
+mkdir mysql_resources
+cd mysql_resources
+wget <docker-entrypoint-initdb.d> # permissions?
+cd ..
+```
+
+Changes in docker-compose.yml:
+
+* Mount ssh keys into the dashboard container in docker-compose.yml
+* Change mysql passwords in docker-compose.yml
+* Adapt env variable `UNITY_REDIRECT` in docker-compose.yml
+* Add this server's FQDM as `FORCE_ROOT_URL` env variable in docker-compose.yml
+
+Other steps:
+
+* Register the client as an OAuth client - ?
+
+
+1. Deploying NextCloud
+
+* Make directory, readable+writeable by uid 33
+* Deploy backup routine for this dir
+* Changes in docker-compose.yml:
+
+  * Add this server's FQDN to `trusted_domains` and to `overwritehost`
+  * Add the data directory to the volume mounts
+
+
+1. Deploy the proxy
+
+* Download the nginx config
+
+* Changes in docker-compose.yml:
+
+  * Mount ssh keys into the proxy container in docker-compose.yml
+
+
+1. Deploying the synchronization tool
 
 * Create OpenSSH key pair to be used to log into the remote nodes
 * Copy the public key to the remote nodes (ssh-keycopy ?)
