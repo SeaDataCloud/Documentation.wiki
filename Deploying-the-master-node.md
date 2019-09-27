@@ -90,9 +90,11 @@ Other steps:
   * Add the data directory to the volume mounts
 
 
-1. Deploy the proxy
+1. Deploy the proxies
 
-* Download the nginx config
+Future: There will be just one proxy
+
+* Download the nginx config files "nginx_dashboard.conf" and "nginx_workspace.conf"   (currently: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts)
 
 * Changes in docker-compose.yml:
 
