@@ -21,6 +21,12 @@ sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
 docker-compose --version 
 ```
 
+* Other services to install 
+
+```
+yum install git
+yum install wget
+```
 * Hardware specs: [TODO]
 * https certificate (not self-signed)
 * Firewall: Ports 80, 443. Currently also 8000 for the Nextcloud, but this will be proxied in one of the next releases.
