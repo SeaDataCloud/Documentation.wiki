@@ -17,6 +17,7 @@ services:
    image: mysql/mysql-server:8.0.0
    restart: always
    volumes:
+    - /path/to/mysql_data/dir:/var/lib/mysql/:rw
     - ./mysql_resources/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
    environment:
     MYSQL_ROOT_PASSWORD: xxx
