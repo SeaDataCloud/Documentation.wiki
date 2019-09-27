@@ -110,8 +110,7 @@ Changes in the "dashboard" section of docker-compose.yml:
   * Add this server's FQDN to `trusted_domains` and to `overwritehost`
   * Add the data directory to the volume mounts
 
-
-1. Deploy the proxies
+**Proxies**
 
 Future: There will be just one proxy
 
@@ -122,7 +121,8 @@ Future: There will be just one proxy
   * Mount ssh keys into the proxy container in docker-compose.yml
 
 
-1. Deploying the synchronization tool
+**Synchronization service**
 
 * Create OpenSSH key pair to be used to log into the remote nodes
 * Copy the public key to the remote nodes (ssh-keycopy ?)
+* Create a HOME directory for this service and add the docker-compose into it.
