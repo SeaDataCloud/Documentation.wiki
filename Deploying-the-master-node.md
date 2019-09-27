@@ -33,7 +33,7 @@ docker-compose --version
 
 They run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
-Start by these steps:
+Here are the steps:
 
 * Create a directory to run the services
 * Download docker-compose.yml file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files)
@@ -57,9 +57,8 @@ docker network create vre
 ```
 
 
-1. Deploying dashboard
 
-* Download the mysql init script (by AWI) - download on request, ask Sebastian or Merret
+* Download and unpack the mysql init script (by AWI) - download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
 mkdir mysql_resources
