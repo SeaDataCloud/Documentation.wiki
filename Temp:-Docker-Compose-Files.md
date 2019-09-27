@@ -109,7 +109,7 @@ services:
       - "443:443"
       - "80:80"
     networks:
-      - vre-dev
+      - vre
     depends_on:
       - dashboard
     healthcheck:
@@ -157,7 +157,7 @@ services:
     ports:
       - "8001:443"
     networks:
-      - vre-dev
+      - vre
     depends_on:
       - workspace
     healthcheck:
