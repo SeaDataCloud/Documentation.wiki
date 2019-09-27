@@ -74,7 +74,10 @@ Changes in the jupyterhub_config.py:
 
 ### ODV service (AWI)
 
-* TODO
+* Download the static data needed by this service - from where?
+* Download the nginx healthcheck file (from this wiki)
+* Make a home directory and add the docker-compose.yml (from this wiki), the nginx config file (from this wiki=, ..
+* TODO Cont
 
 ### ERDDAP subsetting service (IFREMER)
 
