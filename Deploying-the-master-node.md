@@ -1,8 +1,8 @@
-Last changed: Merret, 2019-09-27
+Last changed: Merret and Themis, 2019-09-27
 
-This is for the site that runs the VRE core services: Dashboard and NextCloud.
+This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the *m*aster node), and *manatee.abc.xy* as its FQDM.
 
-- ALL OF THIS IS WIP -
+**ALL OF THIS IS WIP!!**
 
 ## Prerequisites:
 
@@ -70,9 +70,9 @@ cd ..
 Changes in docker-compose.yml:
 
 * Mount ssh keys into the dashboard container in docker-compose.yml
-* Change mysql passwords in docker-compose.yml
-* Adapt env variable `UNITY_REDIRECT` in docker-compose.yml
-* Add this server's FQDM as `FORCE_ROOT_URL` env variable in docker-compose.yml
+* Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
+* Adapt env variable `UNITY_REDIRECT=manatee.abc.ab/vre_login/callback`
+* Adapt the env variable `FORCE_ROOT_URL=manatee.abc.ac`
 
 Other steps:
 
