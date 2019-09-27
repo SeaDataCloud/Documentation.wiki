@@ -43,7 +43,7 @@ Here are the steps:
 
 * Create a directory to run the services
 * Download docker-compose.yml file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files)
-* Download healthcheck file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts)
+* Download healthcheck file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts), make it executable (I think by the user who runs docker, or by root might be enough)
 
 ```
 $HOME="somewhere"
