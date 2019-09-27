@@ -108,7 +108,8 @@ Changes in the "dashboard" section of docker-compose.yml:
 * Deploy backup routine for this dir (e.g. cronjob with rsync)
 * Changes in the "workspace" section of docker-compose.yml:
 
-  * Add this server's FQDN to `trusted_domains` and to `overwritehost`
+  * Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
+  * Set `overwritehost` to this server's FQDN
   * Add the data directory to the volume mounts
 
 **Proxies**
