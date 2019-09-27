@@ -36,7 +36,7 @@ They run in a common docker-compose.yml, which you must download and adapt (here
 Start by these steps:
 
 * Create a directory to run the services
-* Download healthcheck files
+* Download healthcheck file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts)
 
 ```
 $HOME="somewhere"
@@ -45,7 +45,7 @@ cd $HOME
 wget <docker-compose.yml>
 
 mkdir HEALTH
-wget <healthcheck-nginx> # into HEALTH dir
+wget <healthcheck-nginx>
 
 ```
 
