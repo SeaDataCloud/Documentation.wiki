@@ -189,8 +189,8 @@ services:
     volumes:
       - ./nginx_dashboard.conf:/etc/nginx/conf.d/default.conf
       - ../HEALTH/healthcheck_nginx.sh:/bin/healthcheck.sh
-      - ../SECURITY/ssl/certs/cert_and_chain.crt:/etc/ssl/certs/myhost.crt:ro
-      - ../SECURITY/ssl/private/priv.key:/etc/ssl/private/myhost.key:ro
+      - /path/to/ssl/certs/cert_and_chain.crt:/etc/ssl/certs/myhost.crt:ro
+      - /path/to/ssl/private/priv.key:/etc/ssl/private/myhost.key:ro
     ports:
       - "443:443"
       - "80:80"
@@ -237,8 +237,8 @@ services:
     volumes:
       - ./nginx_workspace.conf:/etc/nginx/conf.d/default.conf
       - ../HEALTH/healthcheck_nginx.sh:/bin/healthcheck.sh
-      - ../SECURITY/ssl/certs/cert_and_chain.crt:/etc/ssl/certs/myhost.crt:ro
-      - ../SECURITY/ssl/private/priv.key:/etc/ssl/private/myhost.key:ro
+      - /path/to/ssl/certs/cert_and_chain.crt:/etc/ssl/certs/myhost.crt:ro
+      - /path/to/ssl/private/priv.key:/etc/ssl/private/myhost.key:ro
     ports:
       - "8001:443"
     networks:
