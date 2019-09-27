@@ -123,6 +123,13 @@ Future: There will be just one proxy
 
 **Synchronization service**
 
+The synchronization service copies the data from NextCloud to the processing machines and back, using unison. If this machine runs also processing services (not just dashboard and nextcloud), the synchronization has to be done with a local directory too. In that case follow the steps for local sync in addition to the rest.
+
 * Create OpenSSH key pair to be used to log into the remote nodes
 * Copy the public key to the remote nodes (ssh-keycopy ?)
 * Create a HOME directory for this service and add the docker-compose into it.
+
+Changes to docker-compose:
+
+* Bind-mount the nextcloud data to `/srv/syncer/source/`
+* In case local sync is being used, bind-mount the local synchronization target directory to `/srv/syncer/localtarget/`
