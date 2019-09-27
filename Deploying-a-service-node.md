@@ -76,8 +76,18 @@ Changes in the jupyterhub_config.py:
 
 * Download the static data needed by this service - from where?
 * Download the nginx healthcheck file (from this wiki)
-* Make a home directory and add the docker-compose.yml (from this wiki), the nginx config file (from this wiki=, ..
+* Make a home directory and add the docker-compose.yml (from this wiki), the nginx config file (from this wiki), ..
 * TODO Cont
+* UID - as which uid does this run???
+
+**Changes to the docker-compose.yml**
+
+* Change `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (ask Sebastian or Merret for creds)
+* Mount the mysql init script (TODO)
+* Change `FORCE_ROOT_URL` to your server's FQDN
+* Bind-Mount the static data into the container
+* Bind-Mount the SSL certs into the container... TODO
+* Bind-mount the local sync target into the container
 
 ### ERDDAP subsetting service (IFREMER)
 
