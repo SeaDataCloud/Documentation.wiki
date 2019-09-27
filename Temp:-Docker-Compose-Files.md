@@ -20,7 +20,7 @@ services:
      # Docker socket is necessary to spawn notebooks:
      - /var/run/docker.sock:/var/run/docker.sock
      # Config:
-     - /path/to/jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
+     - ./jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
      # SSL certs:
      - /path/to/ssl/certs/cert_and_chain.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
      - /path/to/ssl/private/priv.key:/srv/jupyterhub/ssl/private/myhost.key:rw
