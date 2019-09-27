@@ -8,11 +8,19 @@ This is for the site that runs the VRE core services: Dashboard and NextCloud.
 
 * VM or server running Linux - Linux Debian 7
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
- > yum install docker
- >  sudo curl -L "https://github.com/docker/compose/releases/download/1.24.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
- > sudo chmod +x /usr/local/bin/docker-compose
- > sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
- > docker-compose --version 
+
+```
+yum install docker
+
+sudo curl -L "https://github.com/docker/compose/releases/download/1.24.0/docker-compose-$(uname -s)-$(uname -m)" -o  /usr/local/bin/docker-compose
+
+sudo chmod +x /usr/local/bin/docker-compose
+ 
+sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+ 
+docker-compose --version 
+```
+
 * Hardware specs: [TODO]
 * https certificate (not self-signed)
 * Firewall: Ports 80, 443. Currently also 8000 for the Nextcloud, but this will be proxied in one of the next releases.
