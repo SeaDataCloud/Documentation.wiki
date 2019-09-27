@@ -1,6 +1,8 @@
 Last changed: Merret and Themis, 2019-09-27
 
-This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the *m*aster node), and *manatee.abc.org* as its FQDM.
+This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node), and *manatee.abc.org* as its FQDM.
+
+Example names for service nodes will be *seahorse.abc.org* (**s**eahorse for **s**ervices) and *dolphin.abc.org* (**d**olphin for **D**IVA) and *seagull.xyz.org* (an example for a service node at a different site!).
 
 **ALL OF THIS IS WIP!!**
 
