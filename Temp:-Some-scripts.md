@@ -1,3 +1,20 @@
+**Synchronizer config:**
+
+A JSON file containing info about all the remote servers that should receive synchronized
+files.
+
+```
+{
+    "<remoteserver>": {
+        "user": "<myusername>",
+        "dir": "/path/to/sync_target/",
+        "domain": "foo.bar.fr"
+    }
+}
+
+```
+
+
 ODV proxy config:
 
 ```
