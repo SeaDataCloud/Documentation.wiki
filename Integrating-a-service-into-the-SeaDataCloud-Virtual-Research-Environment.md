@@ -2,12 +2,16 @@ WIP!!!
 
 # Guidelines for service development
 
-Things to cover:
+## Docker Setup
 
-* uid, gid
-* docker repo
+* Make sure you follow Docker's best practices for writing Dockerfiles: https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
+* Please make sure logs are written to stdout and stderr, so they are picked up by the docker daemon. Log files that are written to file will be lost and cannot be used later on for debugging/problem finding!
+* Please make sure your service does not run as root (!!!), but ideally as a easily configurable uid (default: 1000). See https://medium.com/@mccode/processes-in-containers-should-not-run-as-root-2feae3f0df3b . (TODO: Need to care about permissions on written data)
+* Please make sure that your containers gracefully handle SIGTERM (because `docker stop` issues a `SIGTERM` and if that's not gracefully handled, it will think the application was unhealthy, and issue a `SIGKILL` and notify your monitoring system). Please read https://success.docker.com/article/what-causes-a-container-to-exit-with-code-137 and https://www.ctl.io/developers/blog/post/gracefully-stopping-docker-containers/
+* If you use large static datasets, please do not include them in the image, but only include dummy-data in the image and let us bind-mount the data from a file system location. Contact: Merret.
+* Please use the SeaDataCloud Docker Registry at GRNET and push any images there, with a proper tag (not `latest`, but ideally consisting of / containing the date). Contact: Themis.
 
-## SeaDataCloud Docker Registry at GRNET
+
 
 ```
 docker build -t <yourservice>:2019xxyy .
@@ -15,3 +19,42 @@ docker build -t registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy .
 docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 # this requires docker login!
 ```
+
+## Data access
+
+* You can access the user's data at "/some/path". You can also write data there. (TODO: Permissions)
+* TODO FUTURE: You can access the static SeaDataNet products (read-only!) at "/some/path"
+
+## Web Server / HTTP vs HTTPS / reverse proxying
+
+* Please use plain http, as we will add reverse proxy with SSL termination
+* Service should be able to run behind a reverse proxy, so for any links, redirects, forms etc. the correct hostname and protocol must be picked up by the application. Contact: Merret, Sebastian.
+
+## Monitoring and health
+
+* Please provide a proper monitoring probe (for the services to be monitored by GRNET's monitoring system). Contact: Themis.
+* Please provide a proper docker-compose healthcheck. Contact: Merret
+
+
+## GUI
+
+* Please include the common header to your GUI's HTML (contact: Leo from IFREMER)
+* If you provide a logout button, design it in a way that it is clear to the user that they logout ONLY of this service, NOT out of the entire VRE.
+* FUTURE: Include a notification for the user about how many days their container will be still available. For this, and endpoint will be made available by the dashboard to provide this info.
+
+## Services not based on JupyterHub
+
+* You must accept POST requests to login a user. The way to reach your service from the dashboard is that a (invisible) form is sent with the action is to POST the user's username and token to your endpoint.
+* You must check the user's token (you receive the token by a POST request which leads the user to your service) at the dashboard endpoint <xyz> (Contact: Sebastian, Themis, Nick), and make sure that users who do not present a valid token cannot use the service, but return a 403 FORBIDDEN return code.
+* If a user was not logged in correctly, do not forward/redirect them to the login page, as users should not be able to login into separate services. Hide the login page behind some URL for devs/admins/testing.
+* Please provide a healthcheck (one-line command or bash script that can run inside the container and have exit code 1 or 0) that we can use with docker-compose (Contact: Merret). Read this first: https://blog.sixeyed.com/docker-healthchecks-why-not-to-use-curl-or-iwr/
+
+
+## What you need to report
+
+**Non-JupyterHub-Services:**
+
+* What is the URL where your service accepts POST-requests for logging in users
+
+
+
