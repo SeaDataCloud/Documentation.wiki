@@ -7,12 +7,13 @@ All services should run at each site. It is possible to deploy all of them on on
 One large server:
 
 * Hardware specs: TODO
-* Running Linux
+* Running Linux (note: CentOS 7 might be a good choice, because currently we need to install unison 2.40, and on debian the version that is installed by apt-get is 2,48)
 
 Several smaller servers:
 
 * Hardware specs: TODO
 * Access to a common file system (e.g. NFS, parallel filesystem ...)
+* Running Linux (note: CentOS 7 might be a good choice, because currently we need to install unison 2.40, and on debian the version that is installed by apt-get is 2,48)
 
 In both cases:
 
@@ -20,6 +21,7 @@ In both cases:
 * Ports that need to be accessible to the world (later: towards the proxy):
 
  * Port 8000 for incoming TCP connections (https), for DIVA
+ * ....
 
 * SSL certificates, not self-signed
 
