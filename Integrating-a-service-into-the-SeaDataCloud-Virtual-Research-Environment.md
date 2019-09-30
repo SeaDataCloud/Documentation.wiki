@@ -33,8 +33,9 @@ Please follow these when you develop your Docker images.
 ```
 docker build -t <yourservice>:2019xxyy .
 docker build -t registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy .
+docker login registry-sdc.argo.grnet.gr
 docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
-# this requires docker login!
+# this requires docker login! Creds available with Themis
 ```
 
 ## Data access
