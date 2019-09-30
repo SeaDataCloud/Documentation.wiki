@@ -153,7 +153,7 @@ version: '3.3'
 
 services:
   syncer:
-   image: syncer:20190926
+   image: registry-sdc.argo.grnet.gr/syncer:20190930-orca
    restart: always
    ports:
     - 5000:5000
@@ -166,6 +166,8 @@ services:
      - /path/to/localsync/nextcloud_data/:/srv/syncer/localtarget/
      # Public key to be used for logging in to the remote hosts:
      - ./KEYS/vre-rsync-key:/srv/syncer/KEYS/privkey:ro
+     # File containing the info about the remote hosts
+     - ./remotehosts.json:/srv/syncer/remotehosts.json:ro
      # SSL certs:
      - /path/to/ssl/certs/cert_and_chain.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
      - /path/to/ssl/private/priv.key:/srv/jupyterhub/ssl/private/myhost.key:rw
