@@ -12,6 +12,11 @@ If your service is a one-instance-per-user service and runs a GUI over HTTP, it 
 
 In both cases, certain best practices and rules have to be followed to ensure the service can interact with the Virtual Research Environment and is manageable by the platform operators.
 
+
+## General
+
+* All services must be delivered as docker images.
+
 ## Docker Setup
 
 Please follow these when you develop your Docker images.
@@ -34,18 +39,18 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## Data access
 
-* You can access the user's data at "/some/path". You can also write data there. (TODO: Permissions). Any data written to somewhere else will be lost.
-* TODO FUTURE: You can access the static SeaDataNet products (read-only!) at "/some/path"
+* You can **access the user's data** at "/some/path" [TODO: Define the path!]. You can also write data there. [TODO: Anything about permissions/chown here?]. Any data written to somewhere else will be lost.
+* (MAYBE IN THE FUTURE: You can access the static SeaDataNet products (read-only!) at "/some/path" [TODO]
 
 ## Web Server / HTTP vs HTTPS / reverse proxying
 
-* Please use plain http, as we will add reverse proxy with SSL termination
-* Service should be able to run behind a reverse proxy, so for any links, redirects, forms etc. the correct hostname and protocol must be picked up by the application. Contact: Merret, Sebastian.
+* Please use **plain http**, as we will add reverse proxy with SSL termination
+* Make sure your service is **able to run behind a reverse proxy**, so for any links, redirects, forms etc. the correct hostname and protocol must be picked up by the application. This requires some configuration. Please test this using a nginx reverse proxy. Contact: Merret, Sebastian.
 
 ## Monitoring and health
 
-* Please provide a proper monitoring probe (for the services to be monitored by GRNET's monitoring system). Contact: Themis.
-* Please provide a proper docker-compose healthcheck. Contact: Merret
+* Please provide a proper **monitoring probe** (for the services to be monitored by GRNET's monitoring system). Contact: Themis.
+* Please provide a proper docker-compose **healthcheck**, which can be run inside the container and uses only packages available inside the container. Please read https://howchoo.com/g/zwjhogrkywe/how-to-add-a-health-check-to-your-docker-container and https://blog.sixeyed.com/docker-healthchecks-why-not-to-use-curl-or-iwr/ .
 
 
 ## GUI
@@ -53,6 +58,7 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 * Please include the common header to your GUI's HTML (contact: Leo from IFREMER)
 * If you provide a logout button, design it in a way that it is clear to the user that they logout ONLY of this service, NOT out of the entire VRE.
 * FUTURE: Include a notification for the user about how many days their container will be still available. For this, and endpoint will be made available by the dashboard to provide this info.
+
 
 ## Additional rules for services not based on JupyterHub
 
@@ -64,17 +70,20 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## What you need to report
 
+In order to have your service integrated in the VRE, please report the following items to the VRE operators:
+
 **All services**
 
 * The image name of your service
+* Whether they need the user's data mounted
+* Whether they need any static data mounted, and where to
+* How to set the UID under which your application will run
+
 
 **Non-JupyterHub-Services:**
 
 * What is the URL where your service accepts POST-requests for logging in users
 * Any required env vars and configuration
 
-**JupyterHub-based services:**
-
-* (Nothing additionally?!)
 
 
