@@ -2,6 +2,15 @@ WIP!!!
 
 # Guidelines for service development
 
+Basically there is two types of services:
+
+1. Services that consist of one container per user, interacting with the user with some HTML based GUI that is served by a web server in the container. These services can be deployed and managed using JupyterHub, which cares for the proxying, the SSL termination, the login, the session management ... - so that the service developer only needs to develop their service.
+2. Other services, for example services that are developed as a full web application, that have their own user and session management, that serve many users per instance, ...
+
+If your service is a one-instance-per-user service and runs a GUI over HTTP, it is probably most simple to rely on JupyterHub for the management, as it takes care of so many things.
+
+In both cases, certain best practices and rules have to be followed to ensure the service can interact with the Virtual Research Environment and is manageable by the platform operators.
+
 ## Docker Setup
 
 * Make sure you follow Docker's best practices for writing Dockerfiles: https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
@@ -42,7 +51,7 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 * If you provide a logout button, design it in a way that it is clear to the user that they logout ONLY of this service, NOT out of the entire VRE.
 * FUTURE: Include a notification for the user about how many days their container will be still available. For this, and endpoint will be made available by the dashboard to provide this info.
 
-## Services not based on JupyterHub
+## Additional rules for services not based on JupyterHub
 
 * You must accept POST requests to login a user. The way to reach your service from the dashboard is that a (invisible) form is sent with the action is to POST the user's username and token to your endpoint.
 * You must check the user's token (you receive the token by a POST request which leads the user to your service) at the dashboard endpoint <xyz> (Contact: Sebastian, Themis, Nick), and make sure that users who do not present a valid token cannot use the service, but return a 403 FORBIDDEN return code.
@@ -52,10 +61,17 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## What you need to report
 
-**Non-JupyterHub-Services:**
+**All services**
 
 * The image name of your service
+
+**Non-JupyterHub-Services:**
+
 * What is the URL where your service accepts POST-requests for logging in users
 * Any required env vars and configuration
+
+**JupyterHub-based services:**
+
+* (Nothing additionally?!)
 
 
