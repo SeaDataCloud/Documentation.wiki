@@ -22,7 +22,7 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## Data access
 
-* You can access the user's data at "/some/path". You can also write data there. (TODO: Permissions)
+* You can access the user's data at "/some/path". You can also write data there. (TODO: Permissions). Any data written to somewhere else will be lost.
 * TODO FUTURE: You can access the static SeaDataNet products (read-only!) at "/some/path"
 
 ## Web Server / HTTP vs HTTPS / reverse proxying
@@ -54,7 +54,8 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 **Non-JupyterHub-Services:**
 
+* The image name of your service
 * What is the URL where your service accepts POST-requests for logging in users
-
+* Any required env vars and configuration
 
 
