@@ -4,14 +4,17 @@ WIP!!!
 
 Basically there is two types of services:
 
-1. Services that consist of one container per user, interacting with the user with some HTML based GUI that is served by a web server in the container. These services can be deployed and managed using JupyterHub, which cares for the proxying, the SSL termination, the login, the session management ... - so that the service developer only needs to develop their service.
-2. Other services, for example services that are developed as a full web application, that have their own user and session management, that serve many users per instance, ...
+**Services that consist of one container per user, interacting with the user with some HTML based GUI that is served by a web server in the container.** These services can be deployed and managed using JupyterHub, which cares for the proxying, the SSL termination, the login, the session management ... - so that the service developer only needs to develop their service.
+
+**Other services,** for example services that are developed as a full web application, that have their own user and session management, that serve many users per instance, ...
 
 If your service is a one-instance-per-user service and runs a GUI over HTTP, it is probably most simple to rely on JupyterHub for the management, as it takes care of so many things.
 
 In both cases, certain best practices and rules have to be followed to ensure the service can interact with the Virtual Research Environment and is manageable by the platform operators.
 
 ## Docker Setup
+
+Please follow these when you develop your Docker images.
 
 * Make sure you follow Docker's best practices for writing Dockerfiles: https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
 * Please make sure logs are written to stdout and stderr, so they are picked up by the docker daemon. Log files that are written to file will be lost and cannot be used later on for debugging/problem finding!
