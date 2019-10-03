@@ -79,6 +79,7 @@ In order to have your service integrated in the VRE, please report the following
 * Whether they need the user's data mounted
 * Whether they need any static data mounted, and where to
 * How to set the UID under which your application will run
+* Is there anything that needs to have a backup? Any data that is not easy to recreate? Containers are ephemeral, so anything needing persistence needs to be explicitly configured.
 
 
 **Non-JupyterHub-Services:**
