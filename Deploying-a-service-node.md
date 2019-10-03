@@ -21,6 +21,9 @@ In both cases:
 * Ports that need to be accessible to the world (later: towards the proxy):
 
  * Port 8000 for incoming TCP connections (https), for DIVA
+ * Port 8002, same, for ERDDAP
+ * Port 8003, same, for visualisation
+ * Port 8191, same, for ODV
  * .... [TODO Add ports for other services]
 
 * SSL certificates, not self-signed
