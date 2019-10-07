@@ -29,6 +29,14 @@ In both cases:
 * SSL certificates, not self-signed
 
 
+Need for disk space
+
+* Space for user directories. B2DROP allows for 2 GB per user, so this is a first number for orientation. During test phase, we can go with less.
+* ODV Static Data: 3.8 GB and 2.9 GB
+* Probably static data from other services, but this is not clear yet.
+* Space for docker images, running containers, ...
+
+
 ## Steps
 
 ### General
