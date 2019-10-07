@@ -39,8 +39,8 @@ services:
    volumes:
      # Data volume: This contains read-only ODV data.
      # Note: ODV data must be directly in this, not additional directory!
-     - /path/to/ODV_Data:/var/www/html/ODV_Data:ro
-     - /path/to/odv_basemaps_readonly/ODV:/root/ODV:rw
+     - /path/to/static_data/data_for_ODV/extractor/ODV_Data:/var/www/html/ODV_Data:ro
+     - /path/to/static_data/data_for_ODV/basemaps/ODV:/root/ODV:rw
      - /path/to/sync_target/:/var/www/html/webodv/storage/app/nc/:rw
    networks:
     - vre
