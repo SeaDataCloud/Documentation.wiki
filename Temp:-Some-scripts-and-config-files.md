@@ -326,7 +326,7 @@ server {
     ssl_certificate_key /etc/ssl/private/myhost.key;
 
     # Try to allow uploads (otherwise even with 3-4 MB it fails)
-    client_max_body_size 10M;
+    client_max_body_size 100M;
 
     location  ~ /(.*)$ {
         proxy_pass http://proximanuvem/$1;
