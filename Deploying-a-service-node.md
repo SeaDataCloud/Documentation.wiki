@@ -80,10 +80,10 @@ Changes in the jupyterhub_config.py:
 
 ### ODV service (AWI)
 
-* Download the static data needed by this service - from where?
-* Download the nginx healthcheck file (from this wiki)
+* Download the static data needed by this service (from AWI: xxx)
+* Download the nginx healthcheck file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
 * Make a home directory and add the docker-compose.yml (from this wiki), the nginx config file (from this wiki), ..
-* [TODO: UID - as which uid does this run??? 33 ?]
+* [TODO: UID - as which uid does this run??? Apache as 33, ODV backend as root, will switch soon ?]
 * [TODO Forgot anything?]
 
 
