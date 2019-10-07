@@ -80,7 +80,42 @@ Changes in the jupyterhub_config.py:
 
 ### ODV service (AWI)
 
-* Download the static data needed by this service (from AWI: xxx)
+
+** Static data**
+
+* Choose a directory that will contain the static data needed by ODV (say, `/path/to/static_data/data_for_ODV/`). This may be inside the ODV directory or anywhere on the filesystem.
+* Download the static data into it. There are two batches:
+
+  * Extractor data (will be bind-mounted to `/var/www/html/ODV_Data`, read-permission is enough): From xyz! [TODO Get link]
+  * Basemaps data / bathymetry (will be bind-mounted to `/root/ODV` with read+write permissions): From webodv.awi.de/download/ODV.tgz (1.6 GB file)
+
+* Unzip the ODV.tgz (then it is 2.9 GB) and chown them to root:root
+* tbd: Extractor data! [TODO] Unzip (then it is 3.8 GB), and probably chown...
+
+```
+mkdir -p /path/to/static_data/data_for_ODV/
+
+# basemaps:
+mkdir /path/to/static_data/data_for_ODV/basemaps
+cd /path/to/static_data/data_for_ODV/basemaps
+wget webodv.awi.de/download/ODV.tgz
+tar xvzf ODV.tgz
+chown -R root:root ./ODV
+cd ..
+
+# extractor data
+mkdir /path/to/static_data/data_for_ODV/extractor
+cd /path/to/static_data/data_for_ODV/extractor
+# wget <tbd>
+# Probably the same: Untar and chown...
+# ...
+# ...
+
+```
+
+
+** Other**
+
 * Download the nginx healthcheck file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
 * Make a home directory and add the docker-compose.yml (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files), ..
 * [TODO: UID - as which uid does this run??? Apache as 33, ODV backend as root, will switch soon ?]
@@ -92,7 +127,11 @@ Changes in the jupyterhub_config.py:
 * Change `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (ask Sebastian or Merret for creds)
 * Mount the mysql init script (TODO)
 * Change `FORCE_ROOT_URL` to your server's FQDN
-* Bind-Mount the static data into the container
+* Bind-Mount the static data into the container:
+
+  * Replace `/path/to/static_data/data_for_ODV/basemaps/ODV` by your path
+  * Replace `/path/to/static_data/data_for_ODV/extractor/ODV_Data` by your path
+
 * Bind-Mount the SSL certs into the container... TODO
 * Bind-mount the local sync target into the container
 
