@@ -63,6 +63,7 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## Additional rules for services not based on JupyterHub
 
+* Please add a login mechanism to your service, and make sure that no user that is not logged in can access the service, *especially if user data is being used by your service*! (Most web frameworks offer this functionality, and you only have to specify how to check whether the credentials that a user presents are valid. In our case you need to verify a token. For this, see below).
 * You must accept POST requests to login a user. The way to reach your service from the dashboard is that a (invisible) form is sent with the action is to POST the user's username and token to your endpoint.
 * You must check the user's token (you receive the token by a POST request which leads the user to your service) at the dashboard endpoint <xyz> (Contact: Sebastian, Themis, Nick), and make sure that users who do not present a valid token cannot use the service, but return a 403 FORBIDDEN return code.
 * If a user was not logged in correctly, do not forward/redirect them to the login page, as users should not be able to login into separate services. Hide the login page behind some URL for devs/admins/testing.
