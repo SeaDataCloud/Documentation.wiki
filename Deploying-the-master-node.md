@@ -132,9 +132,8 @@ The remote nodes are all machines on which processing services are run. (TODO: I
 * Create OpenSSH key pair to be used to log into the remote nodes
 * Copy the public key to the remote nodes (ssh-keycopy ?)
 * Check that you can ssh-login to those nodes by using that key. The service node operators should tell you the username which you should use to login.
-* Create a HOME directory for this service and add the docker-compose into it.
-
-Unfortunately, currently it is necessary to rebuild the image, as the remote server settings are still hard-coded. Will change this as soon as possible!!! So right now, you must deploy a specific image which Merret will make once she has the info about the remote nodes.
+* Create a HOME directory for this service and add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it, and the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
+* Adapt the _remotehosts.json_ file to contain each service node that needs to receive user data (server name, domain, username on the server, directory where synced data should be stored to).
 
 Changes to docker-compose:
 
