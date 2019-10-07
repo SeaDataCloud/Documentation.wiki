@@ -46,7 +46,7 @@ docker login registry-sdc.argo.grnet.gr
 docker network create vre
 ```
 
-### Synchronization
+### Synchronization (needed by (almost) all services, esp. ODV and DIVA, others will follow)
 
 * Create a linux user that will run the synchronisation. Ideally, use uid 1000, as Jupyter Notebooks and many other existing docker images run as uid 1000 by default. (If you do not use user 1000, you'll need some additional settings in the DIVA setup, described below).
 * Install: unison version *2.40* (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
