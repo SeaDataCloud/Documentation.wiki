@@ -76,16 +76,16 @@ services:
    image: mysql/mysql-server:8.0.0
    restart: always
    environment:
-    MYSQL_ROOT_PASSWORD: XXXX
-    MYSQL_DATABASE: XXXXX
-    MYSQL_USER: XXXX
-    MYSQL_PASSWORD: XXXXX
+    MYSQL_ROOT_PASSWORD: XXXX  # please adapt!
+    MYSQL_DATABASE: XXXXX      # please adapt!
+    MYSQL_USER: XXXX           # please adapt!
+    MYSQL_PASSWORD: XXXXX      # please adapt!
    networks:
     - vre
    volumes:
     - ./mysql_resources/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
    healthcheck:
-    test: "/usr/bin/mysql --user=XXXXX--password=XXXXX--silent --execute \"SELECT 1;\""
+    test: "/usr/bin/mysql --user=XXXXX --password=XXXXX --silent --execute \"SELECT 1;\""
     interval: 30s
     timeout: 10s
     retries: 5
