@@ -122,10 +122,11 @@ cd /path/to/static_data/data_for_ODV/extractor
 ```
 
 
-** Other**
+**Actual ODV service**
 
 * Download the nginx healthcheck file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
-* Make a home directory and add the docker-compose.yml (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files), ..
+* Make a home directory and add the docker-compose.yml (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
+* In the directory, make another directory `mysql_resources`, which you add the unzipped mysql init script, which Merret and Sebastian can send to you by email (`mysql_resources/docker-entrypoint-initdb.d_webodv.tgz`, md5sum 66170646e0eec8aa1577924923f181ff)
 * [TODO: UID - as which uid does this run??? Apache as 33, ODV backend as root, will switch soon ?]
 * [TODO Forgot anything?]
 
@@ -133,7 +134,7 @@ cd /path/to/static_data/data_for_ODV/extractor
 **Changes to the docker-compose.yml**
 
 * Change `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (ask Sebastian or Merret for creds)
-* Mount the mysql init script (TODO)
+* Mount the mysql init script: It has to be (unzipped and) available inside the container as `/docker-entrypoint-initdb.d`. If the unzipped script is named `docker-entrypoint-initdb.d` and sits in the subdirectory `mysql_resources` of the service's home directory, there is no need to change anything. Otherwise, adapt the line `    - ./mysql_resources/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d` so that the left path points to the unzipped script.
 * Change `FORCE_ROOT_URL` to your server's FQDN
 * Bind-Mount the static data into the container:
 
