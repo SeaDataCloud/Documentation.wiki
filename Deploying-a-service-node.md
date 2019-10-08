@@ -133,9 +133,10 @@ cd /path/to/static_data/data_for_ODV/extractor
 
 **Changes to the docker-compose.yml**
 
-* Change `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (ask Sebastian or Merret for creds)
+* Change `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (ask Sebastian or Merret for creds).
+* Add the same values in the line `test: "/usr/bin/mysql --user=XXXXX--password=XXXXX--silent --execute \"SELECT 1;\""`.
 * Mount the mysql init script: It has to be (unzipped and) available inside the container as `/docker-entrypoint-initdb.d`. If the unzipped script is named `docker-entrypoint-initdb.d` and sits in the subdirectory `mysql_resources` of the service's home directory, there is no need to change anything. Otherwise, adapt the line `    - ./mysql_resources/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d` so that the left path points to the unzipped script.
-* Change `FORCE_ROOT_URL` to your server's FQDN
+* Change `FORCE_ROOT_URL` to your server's FQDN (without `https` or `http`, as that will be added by the `FORCE_SCHEME` setting).
 * Bind-Mount the static data into the container:
 
   * Replace `/path/to/static_data/data_for_ODV/basemaps/ODV` by your path
