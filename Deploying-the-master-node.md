@@ -45,7 +45,7 @@ Here are the steps:
 
 * Create a directory to run the services
 * Download docker-compose.yml file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files)
-* Download healthcheck file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts), make it executable (I think by the user who runs docker, or by root might be enough)
+* Download healthcheck file (https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh), make it executable (I think by the user who runs docker, or by root might be enough)
 
 ```
 $HOME="somewhere"
@@ -54,7 +54,7 @@ cd $HOME
 wget <docker-compose.yml>
 
 mkdir HEALTH
-wget <healthcheck-nginx.sh> # into HEALTH
+wget https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh # into HEALTH
 
 ```
 
