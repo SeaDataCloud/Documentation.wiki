@@ -94,7 +94,7 @@ Changes in the jupyterhub_config.py:
 * Choose a directory that will contain the static data needed by ODV (say, `/path/to/static_data/data_for_ODV/`). This may be inside the ODV directory or anywhere on the filesystem.
 * Download the static data into it. There are two batches:
 
-  * Extractor data (will be bind-mounted to `/var/www/html/ODV_Data`, read-permission is enough): From xyz! [TODO Get link]
+  * Extractor data (will be bind-mounted to `/var/www/html/ODV_Data`, read-permission is enough): From https://webodv.awi.de/download/ODV_Data.tgz
   * Basemaps data / bathymetry (will be bind-mounted to `/root/ODV` with read+write permissions): From webodv.awi.de/download/ODV.tgz (1.6 GB file)
 
 * Unzip the ODV.tgz (then it is 2.9 GB) and chown them to root:root
