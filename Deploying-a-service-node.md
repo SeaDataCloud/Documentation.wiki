@@ -41,6 +41,8 @@ Need for disk space
 
 ### General
 
+These are needed for any service node, whether you just just one service or all of them. (Not all services use synchronization yet, but in the end, they might all need it, so maybe already install and test it now).
+
 * Notify the operator of the master node (running the NextCloud) that this host should be in the `trusted_domains`, so that the services can login using WebDAV [TODO TEST: Port also needed, or domain enough?] [FUTURE TODO: Check if this is still necessary, once the login is no longer using NextCloud but the dashboard endpoint].
 * Login to the SeaDataCloud docker registry (see instructions for Master Node on how to do that / for the credentials, ask Themis/Merret/Sebastian)
 
@@ -65,20 +67,20 @@ docker network create vre
 
 ### DIVA service (GHER-ULiège)
 
+* Create a home directory for DIVA, call it `vrediva`, and add the `docker-compose.yml`, which needs to be adapted
+* Also add the `jupyterhub_config.py`, which also needs some adaptations.
 * Pull the diva notebook image, using `docker pull abarth/divand-jupyterhub:latest` [TODO: Ideally we have a tag with a date, so we can control the update, and always know which image is running].
-* Create a home directory for DIVA and add the docker-compose.yml, which needs to be adapted
-* Also add the jupyterhub_config.py, which also needs some adaptations.
 
 Changes in the docker-compose.yml:
 
-* Bind-mount the sync target directory (where the NextCloud data is synced to) to "/usr/share/userdirectories/", by adapting the path "/path/to/sync_target/" so it matches the path to the sync target on your machine.
-* Bind-mount ssh key+cert into the container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
+* Bind-mount the sync target directory (where the NextCloud data is synced to) to `usr/share/userdirectories/`, by adapting the path `/path/to/sync_target/` so it matches the path to the sync target on your machine.
+* Bind-mount ssh key+cert into the container, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: `/path/to/ssl/certs/cert_and_chain.crt` and `/path/to/ssl/private/priv.key`.
 * [TODO: TEST: Do we need the "JUYPTERHUB_CRYPT_KEY" env variable???]
 * [TODO: Need to push the JHub image to registry!]
 
 Changes in the jupyterhub_config.py:
 
-* Bind-mount the user's sync folder. In the dict called `c.DockerSpawner.volumes`, adapt the path "/path/to/sync/target" so it matches the path to your sync target.
+* Bind-mount the user's sync folder. In the dict called `c.DockerSpawner.volumes`, adapt the path `/path/to/sync/target` so it matches the path to your sync target.
 * Add a secure password of your choice to `c.WebDAVAuthenticator.admin_pw = 'XXXXXXX'`, so you can test logging in locally without Marine-ID and WebDAV.
 * Make sure the master server's FQDN is included in the `c.WebDAVAuthenticator.admin_pw = 'XXXXXXX'`. TODO: Do that via an env!
 * Do not adapt the paths to the SSL certs! (These are the paths inside the containers, so they are always the same)
@@ -211,6 +213,13 @@ If you can see the HTML content there, but not outside the container, it might b
 
 ## How to check if it was ok
 
+ODV:
+
+* https://seahorse.abc.org:8191 should show a HTML page with title **Virtual Research Environment**
+* https://seahorse.abc.org:8191/sdc should show a HTML page with title **SeaDataCloud Data Extraction Services**
+
+[TODO: Do I need to be logged in for that?]
+
 DIVA:
 
-* seahorse.abc.org:8000 should show the JupyterHub login page. You should be able to login using a set of test credentials (how to get them? ----xxx)
+* https://seahorse.abc.org:8000 should show the JupyterHub login page. You should be able to login using a set of test credentials (how to find them? [TODO])
