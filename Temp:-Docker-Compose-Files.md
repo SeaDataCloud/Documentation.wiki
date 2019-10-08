@@ -91,7 +91,7 @@ services:
     retries: 5
 
 networks:
-  vre-dev:
+  vre:
     external: true
 
 
