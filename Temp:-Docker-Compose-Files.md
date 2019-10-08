@@ -57,7 +57,7 @@ services:
     # is enforced in Laravel.
     # Please include the protocol, i.e. "https://".
     # Note: Only used if REVERSE_PROXY is true.
-    FORCE_ROOT_URL: 'xxxxx.xxx.xx:8191'
+    FORCE_ROOT_URL: 'https://xxxxx.xxx.xx:8191'
     # 
     # 3. This makes sure that https is used in HTML links, HTML forms etc.
     # (served by Laravel) if service runs behind a reverse proxy, i.e.
