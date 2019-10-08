@@ -124,9 +124,10 @@ cd /path/to/static_data/data_for_ODV/extractor
 
 **Actual ODV service**
 
-* Download the nginx healthcheck file (from https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh) and make sure it is executable (`chmod 754 healthcheck_nginx.sh`)
-* Make a home directory and add the docker-compose.yml (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
+* Make a home directory for this service and call it `vreodv`
+* Add the docker-compose.yml (from https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file `nginx_proxy.conf` (from https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
 * In the directory, make another directory `mysql_resources`, which you add the unzipped mysql init script, which Merret and Sebastian can send to you by email (`mysql_resources/docker-entrypoint-initdb.d_webodv.tgz`, md5sum 66170646e0eec8aa1577924923f181ff)
+* Download the nginx healthcheck file (from https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh) and make sure it is executable (`chmod 754 healthcheck_nginx.sh`). This file might potentially be used by other services too, so you could save it either to the service's home directory, or to a common location.
 * [TODO: UID - as which uid does this run??? Apache as 33, ODV backend as root, will switch soon ?]
 * [TODO Forgot anything?]
 
@@ -144,6 +145,56 @@ cd /path/to/static_data/data_for_ODV/extractor
 
 * Bind-Mount the SSL certs into the container... TODO
 * Bind-mount the local sync target into the container
+
+**Did it work?**
+
+Try `<myhostname>:8191` (from any machine) with curl or browser and check if HTML comes back. 
+
+If not, here's a few things you might try to find out more about where your problem lies.
+
+**Health**
+
+Check health of the containers: `docker ps -a`. Are they all healthy? (`vreodv_webodv_1`, `vreodv_db_odv_1`, `vreodv_nginx_1` ?)
+
+**ODV or proxy problem?**
+
+Check if ODV is serving its content:
+
+```
+# on the host:
+docker exec -it odv_webodv_1 /bin/bash
+# Now you are inside the container's shell, now run:
+curl localhost:80 # this should give you some HTML:  <div class="col-sm-4 jumbotron"><h1>Virtual Research Environment</h1></div> ...
+```
+
+If HTML comes through, then probably the proxy is the error.
+
+
+**Check for SSL problems**
+
+* In `docker-compose.yml`: change `8191:443` to `8191:80`
+* In `nginx_proxy.conf`: Change `    listen       443 ssl;` to `    listen       80;`
+* Restart the containers (`docker-compose stop && docker-compose start` should be enough, otherwise try `docker-compose down && docker-compose up`). Can you now get HTML from http://<hostname>:80 ?
+
+If you can see HTML content now, something is wrong with SSL. Check the permissions of your public and private key. Check inside the container (`docker exec -it vreodv_nginx_1 /bin/bash`) whether they are at the expected locations (`/etc/ssl/certs/myhost.crt` and `/etc/ssl/private/myhost.key`).
+
+
+**Check if nginx serves content internally**
+
+Let's check if you can get the content on localhost, inside the nginx container:
+
+```
+docker exec -it vreodv_nginx_1 /bin/bash
+# Now you are inside the container's shell, now run:
+apt-get update && apt-get install -y curl
+curl localhost:80 # if you switched to plain http
+# Does this return HTML content?
+exit # to exit container's shell
+```
+
+If you can see the HTML content there, but not outside the container, it might be some networking / DNS / iptables problems. They might not be related to the VRE services, but to your environment. They are very hard to debug from outside, so please try to find someone knowledgeable at your organisation. If you solve your problem, feel free to indicate in this wiki, so other deployers may profit!
+
+
 
 ### ERDDAP subsetting service (IFREMER)
 
