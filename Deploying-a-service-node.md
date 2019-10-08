@@ -124,7 +124,7 @@ cd /path/to/static_data/data_for_ODV/extractor
 
 **Actual ODV service**
 
-* Download the nginx healthcheck file (from https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh)
+* Download the nginx healthcheck file (from https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh) and make sure it is executable (`chmod 754 healthcheck_nginx.sh`)
 * Make a home directory and add the docker-compose.yml (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file (from this wiki: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
 * In the directory, make another directory `mysql_resources`, which you add the unzipped mysql init script, which Merret and Sebastian can send to you by email (`mysql_resources/docker-entrypoint-initdb.d_webodv.tgz`, md5sum 66170646e0eec8aa1577924923f181ff)
 * [TODO: UID - as which uid does this run??? Apache as 33, ODV backend as root, will switch soon ?]
