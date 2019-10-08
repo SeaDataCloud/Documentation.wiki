@@ -244,17 +244,7 @@ else {
 
 Healthcheck script for nginx: **healthcheck_nginx.sh**
 
-```
-#!/bin/bash
-
-if service nginx status; then
-    exit 0
-else
-    exit 1
-fi
-
-# Cannot use curl, as curl is not installed on nginx image!
-```
+Now available at: https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh
 
 
 Config for dashboard proxy: **nginx_dashboard.conf**
