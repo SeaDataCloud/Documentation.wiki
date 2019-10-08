@@ -57,7 +57,7 @@ services:
     # is enforced in Laravel.
     # Please include the protocol, i.e. "https://".
     # Note: Only used if REVERSE_PROXY is true.
-    FORCE_ROOT_URL: 'https://xxxxx.xxx.xx:8191'
+    FORCE_ROOT_URL: 'xxxxx.xxx.xx:8191'
     # 
     # 3. This makes sure that https is used in HTML links, HTML forms etc.
     # (served by Laravel) if service runs behind a reverse proxy, i.e.
@@ -85,7 +85,7 @@ services:
    volumes:
     - ./mysql_resources/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
    healthcheck:
-    test: "/usr/bin/mysql --user=XXXXX --password=XXXXX --silent --execute \"SELECT 1;\""
+    test: "/usr/bin/mysql --user=XXXXX --password=XXXXX --silent --execute \"SELECT 1;\"" #please adapt!
     interval: 30s
     timeout: 10s
     retries: 5
