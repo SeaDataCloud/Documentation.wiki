@@ -42,7 +42,7 @@ server {
 ```
 
 
-DIVA config:
+DIVA config (`jupyterhub_config.py`)
 
 ```
 import os
