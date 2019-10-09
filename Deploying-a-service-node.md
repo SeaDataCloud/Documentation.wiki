@@ -12,7 +12,7 @@ One large server:
 Several smaller servers:
 
 * Hardware specs: A bit less [TODO specify by service]
-* Access to a common file system (e.g. NFS, parallel filesystem ...) --> See wiki page by Krish!
+* Access to a common file system (e.g. NFS, parallel filesystem ...) --> See wiki page by Krish: https://github.com/SeaDataCloud/Documentation/wiki/Deploying-NFS-Share-at-a-node
 * Running Linux (note: CentOS 7 might be a good choice, because currently we need to install unison 2.40, and on debian the version that is installed by apt-get is 2,48)
 
 In both cases:
