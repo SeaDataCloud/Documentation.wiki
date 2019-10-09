@@ -78,7 +78,7 @@ When you log back in, do
 
 `df -h` 
 
-and look for a similar line
+and look for a similar line:
 
 `<IP_address_of_NFS_server>:/nfs  160G   33M  160G   1% /mnt/nfs`
 
@@ -92,6 +92,6 @@ and look for a similar line
 
 `ls -l /nfs`
 
-Should show a similar result
+Should show a similar result:
 
 `-rw-r--r--   1 root     root    0 Oct  9 14:02 test.txt`
