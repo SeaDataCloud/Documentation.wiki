@@ -12,7 +12,7 @@ One large server:
 Several smaller servers:
 
 * Hardware specs: A bit less [TODO specify by service]
-* Access to a common file system (e.g. NFS, parallel filesystem ...)
+* Access to a common file system (e.g. NFS, parallel filesystem ...) --> See wiki page by Krish!
 * Running Linux (note: CentOS 7 might be a good choice, because currently we need to install unison 2.40, and on debian the version that is installed by apt-get is 2,48)
 
 In both cases:
@@ -73,7 +73,8 @@ docker network create vre
 
 Changes in the docker-compose.yml:
 
-* Bind-mount the sync target directory (where the NextCloud data is synced to) to `usr/share/userdirectories/`, by adapting the path `/path/to/sync_target/` so it matches the path to the sync target on your machine.
+* For test run: Replace the JupyterHub image name by `registry-sdc.argo.grnet.gr/simple-jhub:20190917`
+* Bind-mount the sync target directory (where the NextCloud data is synced to) to `usr/share/userdirectories/`, by adapting the path `/path/to/sync_target/` in the line `- /path/to/sync_target/:/usr/share/userdirectories/:rw` so it matches the path to the sync target on your machine.
 * Bind-mount ssh key+cert into the container, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: `/path/to/ssl/certs/cert_and_chain.crt` and `/path/to/ssl/private/priv.key`.
 * [TODO: TEST: Do we need the "JUYPTERHUB_CRYPT_KEY" env variable??? Yes, for auth_state!]
 * [TODO: Need to push the JHub image to registry!]
