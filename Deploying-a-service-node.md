@@ -77,7 +77,7 @@ Changes in the docker-compose.yml:
 * FOR TEST RUN: Replace the JupyterHub image name by `registry-sdc.argo.grnet.gr/simple-jhub:20190917`
 * Bind-mount the sync target directory (where the NextCloud data is synced to) to `usr/share/userdirectories/`, by adapting the path `/path/to/sync_target/` in the line `- /path/to/sync_target/:/usr/share/userdirectories/:rw` so it matches the path to the sync target on your machine.
 * Bind-mount ssh key+cert into the container, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: `/path/to/ssl/certs/cert_and_chain.crt` and `/path/to/ssl/private/priv.key`.
-* [TODO: TEST: Do we need the "JUYPTERHUB_CRYPT_KEY" env variable??? Yes, for auth_state!]
+* Run `openssl rand -hex 32`and use the value as the environment variable `JUYPTERHUB_CRYPT_KEY`, which is needed for the Authentication package (see https://jupyterhub.readthedocs.io/en/stable/reference/authenticators.html#authentication-state for more info).
 * [TODO: Need to push the JHub image to registry!]
 
 Changes in the jupyterhub_config.py:
