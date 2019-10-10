@@ -109,7 +109,7 @@ c.JupyterHub.hub_ip = os.environ['HUB_IP']
 ## Timeout (in seconds) before giving up on a spawned HTTP server
 #  Once a server has successfully been spawned, this is the amount of time we
 #  wait before assuming that the server is unable to accept connections.
-c.Spawner.http_timeout = 30
+c.Spawner.http_timeout = 60
 
 ## Log level
 c.DockerSpawner.debug = True
