@@ -43,12 +43,12 @@ They run in a common docker-compose.yml, which must be adapted with the local se
 
 Here are the steps:
 
-* Create a directory to run the services
+* Create a directory to run the services, called `vrehome`
 * Download docker-compose.yml file (currently here: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files)
 * Download healthcheck file (https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh), make it executable (I think by the user who runs docker, or by root might be enough)
 
 ```
-$HOME="somewhere"
+$HOME="...somewhere.../vrehome"
 mkdir -p $HOME
 cd $HOME
 wget <docker-compose.yml>
@@ -75,12 +75,15 @@ docker network create vre
 
 The dashboard uses mysql for the user database. It is included in the docker-compose.
 
-* Create a directory that will be used by mysql and will contain all the user data.
+* Create a directory that will be used by mysql and will contain all the user data, called `mysql_data`.
 * Make sure this directory is properly backed up!!!
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
+* Create a directory in `vrehome` called `vrehome/mysql_resources`.
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
+cd ...../vrehome
+mkdir mysql_data
 mkdir mysql_resources
 cd mysql_resources
 wget <docker-entrypoint-initdb.d> # permissions?
