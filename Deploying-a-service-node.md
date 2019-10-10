@@ -70,7 +70,7 @@ docker network create vre
 * Create a home directory for DIVA, call it `vrediva`, and add the `docker-compose.yml`, which needs to be adapted
 * Also add the `jupyterhub_config.py`, which also needs some adaptations.
 * Pull the diva notebook image, using `docker pull abarth/divand-jupyterhub:latest` [TODO: Ideally we have a tag with a date, so we can control the update, and always know which image is running]. (Note, in case someone is confused: The image is called "divand-jupyterhub", but this image does not contain the actual hub, rather it contains the Notebook!)
-* FOR TEST RUN: Create a directory called "johndoe" inside your sync target directory (`/path/to/sync_target/`), place a few test files into it, and chown it all to 1000:100.
+* FOR TEST RUN: Create a directory called "johndoe_sync" inside your sync target directory (`/path/to/sync_target/`), place a few test files into it, and chown it all to 1000:100. (In the real setup, this folder will be created by the synchronization server, so the JupyterHub can relay on an existing directory).
 
 Changes in the docker-compose.yml:
 
