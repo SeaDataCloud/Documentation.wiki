@@ -252,11 +252,7 @@ Config for dashboard proxy: **nginx_dashboard.conf**
 Now available at: https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf
 
 
-```
-
 **nginx_workspace.conf**
 
 Now available at: https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf
 
-
-```
