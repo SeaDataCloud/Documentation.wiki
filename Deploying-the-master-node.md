@@ -75,7 +75,7 @@ docker network create vre
 
 The dashboard uses mysql for the user database. It is included in the docker-compose.
 
-* Create a directory that will be used by msql and will contain all the user data.
+* Create a directory that will be used by mysql and will contain all the user data.
 * Make sure this directory is properly backed up!!!
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
@@ -116,7 +116,7 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 Future: There will be just one proxy
 
-* Download the nginx config files "nginx_dashboard.conf" and "nginx_workspace.conf"   (currently: https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts)
+* Download the nginx config files "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf) and "nginx_workspace.conf"   (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf)
 
 Changes in docker-compose.yml:
 
