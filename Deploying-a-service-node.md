@@ -135,7 +135,7 @@ cd /path/to/static_data/data_for_ODV/extractor
 **Actual ODV service**
 
 * Make a home directory for this service and call it `vreodv`
-* Add the docker-compose.yml (from https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Docker-Compose-Files), the nginx config file `nginx_proxy.conf` (from https://github.com/SeaDataCloud/Documentation/wiki/Temp:-Some-scripts-and-config-files)
+* Add the docker-compose.yml (https://github.com/SeaDataCloud/vre-config/blob/master/services/odv/docker-compose.yml), the nginx config file `nginx_proxy.conf` (https://github.com/SeaDataCloud/vre-config/blob/master/services/odv/nginx_proxy.conf)
 * In the directory, make another directory `mysql_resources`, which you add the unzipped mysql init script, which Merret and Sebastian can send to you by email (`mysql_resources/docker-entrypoint-initdb.d_webodv.tgz`, md5sum 66170646e0eec8aa1577924923f181ff)
 * Download the nginx healthcheck file (from https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh) and make sure it is executable (`chmod 754 healthcheck_nginx.sh`). This file might potentially be used by other services too, so you could save it either to the service's home directory, or to a common location.
 * [TODO: UID - as which uid does this run??? Apache as 33, ODV backend as root, will switch soon ?]
