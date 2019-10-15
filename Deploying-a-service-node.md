@@ -234,4 +234,4 @@ Without logging in/without the NextCloud connected, these services have no acces
 
 DIVA:
 
-* https://seahorse.abc.org:8000 should show the JupyterHub login page. You should be able to login using a set of test credentials (how to find them? [TODO])
+* https://seahorse.abc.org/ should show the JupyterHub login page. You should be able to login using a set of test credentials (you would have set the test credentials in jupyter-config.py)
