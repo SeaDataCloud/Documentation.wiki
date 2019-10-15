@@ -83,7 +83,7 @@ Changes in the docker-compose.yml:
 
 Changes in the jupyterhub_config.py:
 
-* Bind-mount the user's sync folder. In the dict called `c.DockerSpawner.volumes`, adapt the path `/path/to/sync/target` so it matches the path to your sync target.
+* Bind-mount the user's sync folder. In the dict called `c.DockerSpawner.volumes`, adapt the path `/path/to/sync/target` so it matches the path to your sync target. Note that this **has** to be an absolute path, starting with `/` and not with `./`. Otherwise JupyterHub will fail to spawn a container (`docker.errors.APIError: 400 Client Error: Bad Request ("create ./xxx/xxx: "./xxx/xxx" includes invalid characters for a local volume name, only "[a-zA-Z0-9][a-zA-Z0-9_.-]" are allowed. If you intended to pass a host directory, use absolute path")`).
 * FOR TEST RUN with DummyAuthenticator: Change the `c.JupyterHub.authenticator_class = 'webdavauthenticator.WebDAVAuthenticator'` to `c.JupyterHub.authenticator_class = 'dummyauthenticator.DummyAuthenticator'`, and add a line `c.DummyAuthenticator.password = "your-pw-of-choice"` (with a password of your choice here). 
 * Add a secure password of your choice to `c.WebDAVAuthenticator.admin_pw = 'XXXXXXX'`, so you can test logging in locally without Marine-ID and WebDAV.
 * Make sure the master server's FQDN is included in the `c.WebDAVAuthenticator.allowed_webdav_servers = ["https://bla", "https://foo"]`. TODO: Do that via an env!
