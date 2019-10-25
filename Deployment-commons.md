@@ -33,7 +33,31 @@ To view the logs of a stack after you have exited the ssh session: `docker-compo
 
 
 
-## Docker login
+## Docker Registry at GRNET
+
+We have a docker registry at GRNET for only SeaDataNet images: `registry-sdc.argo.grnet.gr`.
+
+To push or pull images, you need to login (ask Themis for credentials).
+
+```
+docker login registry-sdc.argo.grnet.gr
+```
+
+To push an image there, do the following steps.
+
+We appreciate if you could add the date of your build to the image (after a colon). This way we can keep track of which images are deployed where. If you do not add anything, the tag `latest` will be added, but as new iamges are not automatically pulled, that can lead to confusion (why using `latest` is not cool, read this: https://medium.com/@mccode/the-misunderstood-docker-tag-latest-af3babfd6375)
+
+```
+# Build you image as usual:
+docker build -t myimage:20191231 . 
+
+# Add the registry as an additional tag:
+docker tag myimage:20191231 registry-sdc.argo.grnet.gr/myimage:20191231
+
+# Then push:
+docker push registry-sdc.argo.grnet.gr/myimage:20191231
+```
+
 
 ## SSL directory
 
