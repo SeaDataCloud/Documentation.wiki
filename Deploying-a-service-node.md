@@ -216,7 +216,14 @@ If you can see the HTML content there, but not outside the container, it might b
 
 ### Visualisation service (Deltares)
 
-* TODO
+```
+mkdir deltares
+cd deltares
+touch nginx-deltares.conf
+touch docker-compose.yml
+```
+
+* So far, their images are not pushed to the GRNET registry, so they have to be built manually
 
 
 ## How to check if it was ok
