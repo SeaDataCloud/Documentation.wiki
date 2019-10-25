@@ -37,26 +37,8 @@ yum install wget
 
 ## Steps:
 
-### Dashboard and NextCloud
 
-They run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
-
-Here are the steps:
-
-* Create a directory to run the services, called `vrehome`
-* Download docker-compose.yml file (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/docker-compose.yml)
-* Download healthcheck file (https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh), make it executable (I think by the user who runs docker, or by root might be enough)
-
-```
-$HOME="...somewhere.../vrehome"
-mkdir -p $HOME
-cd $HOME
-wget <docker-compose.yml>
-
-mkdir HEALTH
-wget https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh # into HEALTH
-
-```
+### Preparation
 
 
 * Login to the SeaDataCloud Docker Registry (for the credentials, ask Themis/Merret/Sebastian)
@@ -71,7 +53,30 @@ docker login registry-sdc.argo.grnet.gr
 docker network create vre
 ```
 
-**Dashboard user database**
+
+### Dashboard and NextCloud
+
+They run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
+
+Here are the steps:
+
+* Create a directory to run the services, called `vrehome`
+* Download docker-compose.yml file (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/docker-compose.yml)
+* Download healthcheck file (https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh), make it executable (I think by the user who runs docker, or by root might be enough)
+
+```
+cd ...where...your..services...run
+mkdir vrehome
+cd vrehome
+wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/docker-compose.yml
+
+mkdir HEALTH
+wget https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh # into HEALTH
+
+```
+
+
+**Dashboard user database (mysql)**
 
 The dashboard uses mysql for the user database. It is included in the docker-compose.
 
@@ -100,6 +105,8 @@ Change in the "mysql" and "dumper" section of docker-compose.yml:
 * Mount your back directory to `/srv/mysql/backup` (in dumper service)
 * You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
+**Dashboard itself**
+
 Changes in the "dashboard" section of docker-compose.yml:
 
 * Bind-mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
@@ -114,19 +121,34 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 **NextCloud**
 
-* For NextCloud, make directory, readable+writeable by uid 33
+* For NextCloud, make directory, readable+writeable by uid 33. This will be the directory where NextCloud stores all its persistent data. It will be mounted to the container.
 * Deploy backup routine for this dir (e.g. cronjob with rsync)
-* Changes in the "workspace" section of docker-compose.yml:
 
-  * Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
-  * Set `overwritehost` to this server's FQDN
-  * Add the data directory to the volume mounts
+```
+mkdir /somewhere/nextcloud_all
+chown 33:33 /somewhere/nextcloud_all
+
+```
+
+Changes in the "workspace" section of docker-compose.yml:
+
+* Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
+* Set `overwritehost` to this server's FQDN
+* Add the data directory (`/somewhere/nextcloud_all`) to the volume mounts (mount to `/var/www/html:rw` - **not** to .../data !! That was earlier, and it was wrong and caused losing user's accounts upon reboot)
+
 
 **Proxies**
 
 Future: There will be just one proxy
 
 * Download the nginx config files "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf) and "nginx_workspace.conf"   (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf)
+
+```
+cd ..../vrehome
+wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf
+wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf
+
+```
 
 Changes in docker-compose.yml:
 
