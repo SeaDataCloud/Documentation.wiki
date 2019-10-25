@@ -80,6 +80,7 @@ The dashboard uses mysql for the user database. It is included in the docker-com
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
 * Create a directory in `vrehome` called `vrehome/mysql_resources`.
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
+* Create, somewhere on your system, a directory for mysql dumps (which will be created by the mysql-dumper service in the docker-compose).
 
 ```
 cd ...../vrehome
@@ -88,15 +89,21 @@ mkdir mysql_resources
 cd mysql_resources
 wget <docker-entrypoint-initdb.d> # permissions?
 cd ..
+
+mkdir /path/to/backup/location/mysql
 ```
 
+Change in the "mysql" and "dumper" section of docker-compose.yml:
+
+* Mount the `mysql_data` directory as read-write to `/var/lib/mysql/` (in mysql db service)
+* Change mysql variables (`MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) in both services (ask Sebastian or Merret for values)
+* Mount your back directory to `/srv/mysql/backup` (in dumper service)
+* You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
 Changes in the "dashboard" section of docker-compose.yml:
 
 * Bind-mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 * (Any permission change needed for the SSL certs???)
-* Mount the _mysql_data_ directory as read-write to `/var/lib/mysql/`
-* Change mysql passwords in docker-compose.yml (ask Sebastian or Merret)
 * Adapt env variable `UNITY_REDIRECT=manatee.abc.org/vre_login/callback`
 * Adapt the env variable `FORCE_ROOT_URL=manatee.abc.org`
 
