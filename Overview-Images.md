@@ -7,7 +7,7 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 **Deployment status**
 
-* Newest image: `registry-sdc.argo.grnet.gr/vre_dashboard:20191011-1`
+* Newest image: `registry-sdc.argo.grnet.gr/vre_dashboard:20191106-1`
 * orca: `registry-sdc.argo.grnet.gr/vre_dashboard:20191011-1` (since 2019-10-23, when docker had crashed and I had to update everything)
 * GRNET
 
@@ -25,6 +25,7 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 **Image history**
 
+* 20191011: `registry-sdc.argo.grnet.gr/vre_dashboard:20191106-1`: Full user name, Fileselector on Dashboard, service_auth function etc.
 * 20191011: `registry-sdc.argo.grnet.gr/vre_dashboard:20191011-1`: With info about Marine-ID Registration
 * 20191010: `registry-sdc.argo.grnet.gr/vre_dashboard:20191010-1`: Same image, just a name change
 * 20191010: `registry-sdc.argo.grnet.gr/sdc_vre:20191010-1`: Removed new fileselector, email address as contact in nav bar, ...
@@ -33,6 +34,7 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 **Deployment status**
 
+* Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191106-1`
 * Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1`
 * orca: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1` (since 2019-10-23, when docker had crashed and I had to update everything)
 * GRNET: ???
@@ -45,6 +47,13 @@ Also note down which ones are compatible... Especially, which ones operate on th
 * orca: `registry-sdc.argo.grnet.gr/vre_workspace:20190919-1` (exact dates unknown)
 * orca: `registry-sdc.argo.grnet.gr/vre_workspace:20190709-1` (exact dates unknown, this was shortly after Oostende)
 
+## Fileselector
+
+**Deployment status**
+
+* Newest image: `registry-sdc.argo.grnet.gr/vre_fileselector:20191106-1`
+
+**Deployment history**
 
 ## ODV
 
