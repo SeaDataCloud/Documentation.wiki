@@ -104,8 +104,8 @@ Did we succeed?
 * Choose a directory that will contain the static data needed by ODV (say, `/path/to/static_data/data_for_ODV/`). This may be inside the ODV directory or anywhere on the filesystem.
 * Download the static data into it. There are two batches:
 
-  * Extractor data (will be bind-mounted to `/var/www/html/ODV_Data`, read-permission is enough): From https://webodv.awi.de/download/ODV_Data.tgz
-  * Basemaps data / bathymetry (will be bind-mounted to `/root/ODV` with read+write permissions): From https://webodv.awi.de/download/ODV.tgz (1.6 GB file)
+  * Extractor data (will be bind-mounted to `/var/www/html/ODV_Data`, read-permission is enough): Ask Sebastian for the data.
+  * Basemaps data / bathymetry (will be bind-mounted to `/root/ODV` with read+write permissions): Ask Sebastian for the data. (1.6 GB file)
 
 * Unzip the ODV.tgz (then it is 2.9 GB) and chown them to root:root
 * tbd: Extractor data! [TODO] Unzip (then it is 3.8 GB), and probably chown...
