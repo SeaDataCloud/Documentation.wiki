@@ -96,6 +96,18 @@ Did we succeed?
 
 * TEST RUN: Go to https://hour-host:80/ and try to login with username `johndoe` and the password you configured in `jupyterhub_config.py`. You should be able to login, and to view your created testfile.
 
+
+### Fileselector service
+
+* docker-compose.yml (https://github.com/SeaDataCloud/vre-config/blob/master/services/fileselector/docker-compose.yml)
+
+**Changes to the docker-compose.yml**
+
+* Change the volume mount to point to the local sync folder on the host machine
+* Adapt the dashboard url, so that the fileselector can request the dashboard. This url depends probably on the location of the fileselector, if it is together with the dashboard on a machine, or if it is on another machine than the dashboard.
+* Adapt the network (same as above).
+
+
 ### ODV service (AWI)
 
 
