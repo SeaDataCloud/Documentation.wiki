@@ -8,6 +8,14 @@ It is not a distributed system. All services run on the same machine, data is sh
 
 GRNET, STFC
 
+Planned state:
+
+* Dashboard and Nextcloud on dashboard.argo.grnet.gr
+* ODV on sdc-test.argo.grnet.gr
+* ERDDAP and Deltares on XYZ
+* DIVA on XYZ
+
+
 VMS:
 
 **dashboard.argo.grnet.gr** / **snf-8004.ok-kno.grnetcloud.net**: Runs early versions on dashboard.
@@ -35,17 +43,6 @@ aa35610fc391        registry-sdc.argo.grnet.gr/vre_workspace:20190919-1   "/entr
 652d89cc93ff        mysql/mysql-server:8.0.0                              "/entrypoint.sh my..."   4 weeks ago         Up 21 minutes               3306/tcp, 33060/tcp                        vre_services_db_1
 ```
 
-
-
-Planned state:
-
-* Dashboard and Nextcloud on XYZ
-* ERDDAP and Deltares on XYZ
-* ODV on XYZ
-* DIVA on XYZ
-
-
-## Another sandbox
 
 
 
