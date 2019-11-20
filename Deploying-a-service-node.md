@@ -116,7 +116,7 @@ mkdir -p /path/to/static_data/data_for_ODV/
 # basemaps:
 mkdir /path/to/static_data/data_for_ODV/basemaps
 cd /path/to/static_data/data_for_ODV/basemaps
-wget webodv.awi.de/download/ODV.tgz
+wget <tbd>
 tar xvzf ODV.tgz
 chown -R root:root ./ODV
 cd ..
