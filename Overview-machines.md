@@ -10,9 +10,9 @@ GRNET, STFC
 
 VMS:
 
-* [ERDDAP, Deltares]: snf-8004.ok-kno.grnetcloud.net
-* [Dashboard, NextCloud]: https://dashboard.argo.grnet.gr/
-* [??]: sdc-test.argo.grnet.gr
+* **ERDDAP, Deltares**: snf-8004.ok-kno.grnetcloud.net
+* **Dashboard, NextCloud**: dashboard.argo.grnet.gr/
+* **??**: sdc-test.argo.grnet.gr
 
 
 ## Another sandbox
