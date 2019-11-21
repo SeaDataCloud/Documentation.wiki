@@ -66,17 +66,17 @@ They run in a common docker-compose.yml, which must be adapted with the local se
 Here are the steps:
 
 * Create a directory to run the services, called `vrehome`
-* Download docker-compose.yml file (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/docker-compose.yml)
-* Download healthcheck file (https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh), make it executable (I think by the user who runs docker, or by root might be enough)
+* Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
+* Download healthcheck file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/common/healthcheck_nginx.sh), make it executable (I think by the user who runs docker, or by root might be enough)
 
 ```
 cd ...where...your..services...run
 mkdir vrehome
 cd vrehome
-wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/docker-compose.yml
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
 
 mkdir HEALTH
-wget https://github.com/SeaDataCloud/vre-config/blob/master/common/healthcheck_nginx.sh # into HEALTH
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/common/healthcheck_nginx.sh # into HEALTH
 
 ```
 
