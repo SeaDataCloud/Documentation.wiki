@@ -129,9 +129,9 @@ Did we succeed?
 **Changes to the docker-compose.yml**
 
 * In case your local `SYNC_TARGET` path is not `/srv/seadata/vre/sync`, adapt it in the `volumes` section, by adapting the left part of this line, to point to your `SYNC_TARGET`: `    - /srv/seadata/vre/sync:/var/www/html/fileselector/storage/app/data`
-* Adapt the dashboard url, by adapting the line `dashboard_url: https://manatee.gr`, so that the fileselector can request the dashboard. This url depends probably on the location of the fileselector, if it is together with the dashboard on a machine, or if it is on another machine than the dashboard:
+* Adapt the dashboard url, by adapting the line `dashboard_url: https://manatee.org`, so that the fileselector can request the dashboard. This url depends probably on the location of the fileselector, if it is together with the dashboard on a machine, or if it is on another machine than the dashboard:
 
-  * If dashboard and fileselector are **not** on the same machine: Use the FQDN of the dashboard, and https (to be tested): `https://manatee.gr` (replace manatee.gr by the FQDN of the master node).
+  * If dashboard and fileselector are **not** on the same machine: Use the FQDN of the dashboard, and https (to be tested): `https://manatee.org` (replace manatee.org by the FQDN of the master node).
   * If dashboard and fileselector **are** on the same machine: Use `http://dashboard`, as they are connected to the same docker network.
 
 
@@ -269,10 +269,10 @@ touch docker-compose.yml
 
 ODV:
 
-* https://seahorse.abc.org:8191 should show a HTML page with title **Virtual Research Environment**
-* https://seahorse.abc.org:8191/sdc should show a HTML page with title **SeaDataCloud Data Extraction Services**
-* https://seahorse.abc.org:8191/import_service_init should show a HTML page with title **xyz**
-* https://seahorse.abc.org:8191/quality_control_start redirects back to the first
+* https://seahorse.org:8191 should show a HTML page with title **Virtual Research Environment**
+* https://seahorse.org:8191/sdc should show a HTML page with title **SeaDataCloud Data Extraction Services**
+* https://seahorse.org:8191/import_service_init should show a HTML page with title **xyz**
+* https://seahorse.org:8191/quality_control_start redirects back to the first
 
 Without logging in/without the NextCloud connected, these services have no access to the user directory (to store data in), so they are not really functional. [TODO: True?]
 
@@ -280,4 +280,4 @@ Without logging in/without the NextCloud connected, these services have no acces
 
 DIVA:
 
-* https://seahorse.abc.org/ should show the JupyterHub login page. You should be able to login using a set of test credentials (you would have set the test credentials in jupyter-config.py)
+* https://seahorse.org/ should show the JupyterHub login page. You should be able to login using a set of test credentials (you would have set the test credentials in jupyter-config.py)
