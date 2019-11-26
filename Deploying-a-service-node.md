@@ -64,7 +64,7 @@ docker network create vre
 
 ```
 # Suggestion (TODO: TO BE TESTED):
-sudo groupadd -g 100 vre xyz
+sudo groupadd -g 100 vre
 sudo useradd -u 1000 -m vre -G vre
 ```
 
