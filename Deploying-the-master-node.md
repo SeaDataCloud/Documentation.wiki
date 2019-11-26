@@ -166,9 +166,9 @@ The synchronization service copies the data from NextCloud to the processing mac
 
 The remote nodes are all machines on which processing services are run. (TODO: If some sites have several processing nodes which share one file system, possible only one of these should be used for syncing - but this has to be tested with Sebastian, as I am not sure how the dashboard figures out where to sync to, right now).
 
-* Create OpenSSH key pair to be used to log into the remote nodes
+* Create OpenSSH key pair to be used to log into the remote nodes (located at `/path/to/vre-ssh-key`)
 * Copy the public key to the remote nodes (ssh-keycopy ?)
-* Check that you can ssh-login to those nodes by using that key. The service node operators should tell you the username which you should use to login.
+* Check that you can ssh-login to those nodes by using that key: `ssh -i /path/to/vre-ssh-key vre@the-service-node`. The service node operators should tell you the username which you should use to login (probably `vre`). 
 * Create a HOME directory for this service and add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it, and the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
 * Adapt the _remotehosts.json_ file to contain each service node that needs to receive user data (server name, domain, username on the server, directory where synced data should be stored to).
 
