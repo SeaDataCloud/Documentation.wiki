@@ -122,16 +122,16 @@ Did we succeed?
 
 ### Fileselector service
 
-**To be deployed on master-node, or on service-node??**
+**To be deployed on master-node, or on service-node?? On each service node??**
 
 * docker-compose.yml (https://github.com/SeaDataCloud/vre-config/blob/master/services/fileselector/docker-compose.yml)
 
 **Changes to the docker-compose.yml**
 
 * In case your local `SYNC_TARGET` path is not `/srv/seadata/vre/sync`, adapt it in the `volumes` section, by adapting the left part of this line, to point to your `SYNC_TARGET`: `    - /srv/seadata/vre/sync:/var/www/html/fileselector/storage/app/data`
-* Adapt the dashboard url, so that the fileselector can request the dashboard. This url depends probably on the location of the fileselector, if it is together with the dashboard on a machine, or if it is on another machine than the dashboard:
+* Adapt the dashboard url, by adapting the line `dashboard_url: https://manatee.gr`, so that the fileselector can request the dashboard. This url depends probably on the location of the fileselector, if it is together with the dashboard on a machine, or if it is on another machine than the dashboard:
 
-  * If dashboard and fileselector are **not** on the same machine: Use the FQDN of the dashboard, and https (to be tested).
+  * If dashboard and fileselector are **not** on the same machine: Use the FQDN of the dashboard, and https (to be tested): `https://manatee.gr` (replace manatee.gr by the FQDN of the master node).
   * If dashboard and fileselector **are** on the same machine: Use `http://dashboard`, as they are connected to the same docker network.
 
 
