@@ -1,8 +1,8 @@
-Last changed: Merret and Themis, 2019-09-27
+Last changed: Merret and Themis, 2019-11-26
 
-This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node), and *manatee.abc.org* as its FQDM.
+This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node), and *manatee.org* as its FQDM.
 
-Example names for service nodes will be *seahorse.abc.org* (**s**eahorse for **s**ervices) and *dolphin.abc.org* (**d**olphin for **D**IVA) and *seagull.xyz.org* (an example for a service node at a different site!).
+Example names for service nodes will be any marine animal with **s** (for **s**ervices, e.g.  *seahorse.org*, *seagull.org*).
 
 **ALL OF THIS IS WIP!!**
 
@@ -116,8 +116,8 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 * Bind-mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 * (Any permission change needed for the SSL certs???)
-* Adapt env variable `UNITY_REDIRECT=manatee.abc.org/vre_login/callback`
-* Adapt the env variable `FORCE_ROOT_URL=manatee.abc.org`
+* Adapt env variable `UNITY_REDIRECT=manatee.org/vre_login/callback`
+* Adapt the env variable `FORCE_ROOT_URL=manatee.org`
 
 **Authentication**
 
