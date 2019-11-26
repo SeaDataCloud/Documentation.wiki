@@ -37,7 +37,7 @@ Need for disk space
 * Space for docker images, running containers, ...
 
 
-## Steps
+## Steps (to be done on every service node)
 
 ### General
 
@@ -56,7 +56,9 @@ docker login registry-sdc.argo.grnet.gr
 docker network create vre
 ```
 
-### Synchronization (needed by (almost) all services, esp. ODV and DIVA, others will follow)
+### Synchronization 
+
+**Needed by (almost) all services, esp. ODV and DIVA (others will follow)**
 
 * Create a linux user that will run the synchronisation. Ideally, use uid 1000, as Jupyter Notebooks and many other existing docker images run as uid 1000 by default. (If you do not use user 1000, you'll need some additional settings in the DIVA setup, described below).
 * **Install unison version 2.40 (!)** (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
@@ -64,6 +66,11 @@ docker network create vre
 * Notify the operator of the master node (running the dashboard), which username they should be using, and make sure their public key is allowed to login to the machine as that user (add the public key of the master node for login as this user)
 * Ask the operator of the master node to test whether they can log in via ssh as this user from the master node (i.e. ssh port is open for the master node)
 
+
+
+## Steps (per service)
+
+There may be separate machines for ODV, DIVA, etc. so in that case, only follow the steps of that service.
 
 ### DIVA service (GHER-ULiège)
 
