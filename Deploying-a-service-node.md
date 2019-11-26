@@ -80,7 +80,7 @@ mkdir "/srv/seadata/vre/sync"
 ```
 
 * Notify the operator of the master node (running the dashboard), which username they should be using, and make sure their public key is allowed to login to the machine as that user (add the public key of the master node for login as this user)
-* Ask the operator of the master node to test whether they can log in via ssh as this user from the master node (i.e. ssh port is open for the master node) via `ssh -i /path/to/ssh-key/on/master-node user-on-master@the-service-node`
+* Ask the operator of the master node to test whether they can log in via ssh as this user from the master node (i.e. ssh port is open for the master node) via `ssh -i /path/to/ssh-key/on/master-node vre@the-service-node`
 
 
 
