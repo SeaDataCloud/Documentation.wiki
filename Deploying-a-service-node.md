@@ -72,14 +72,7 @@ sudo passwd vre # type password for the user, twice!
 vi /etc/security/access.conf
 ```
 
-What to change in `/etc/security/access.conf`:
-```
-# Add the line
-+ : vre : ALL
-
-# Before this line (!!!!!)
-- : ALL : ALL
-```
+What to change in `/etc/security/access.conf`:  Add the line `+ : vre : ALL` **before (!!!)** this line: `- : ALL : ALL`
 
 * **Install unison version 2.40 (!)** (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
 * Create a directory on the (shared) file system (readable+writable by this user) where the synchronizations will be written to. We will refer to this directory as the local `SYNC_TARGET`
