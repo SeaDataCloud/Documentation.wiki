@@ -66,8 +66,10 @@ docker network create vre
 # Suggestion (TODO: TO BE TESTED):
 sudo groupadd -g 100 vre
 sudo useradd -u 1000 -m vre -g vre
+
 # Set a password (needed for ssh login later):
 sudo passwd vre # type password for the user, twice!
+
 # Possibly need to enable ssh for this user here:
 vi /etc/security/access.conf
 ```
