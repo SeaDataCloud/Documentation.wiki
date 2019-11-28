@@ -65,7 +65,20 @@ docker network create vre
 ```
 # Suggestion (TODO: TO BE TESTED):
 sudo groupadd -g 100 vre
-sudo useradd -u 1000 -m vre -G vre
+sudo useradd -u 1000 -m vre -g vre
+# Set a password (needed for ssh login later):
+sudo passwd vre # type password for the user, twice!
+# Possibly need to enable ssh for this user here:
+vi /etc/security/access.conf
+```
+
+What to change in `/etc/security/access.conf`:
+```
+# Add the line
++ : vre : ALL
+
+# Before this line (!!!!!)
+- : ALL : ALL
 ```
 
 * **Install unison version 2.40 (!)** (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
