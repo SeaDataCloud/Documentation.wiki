@@ -141,7 +141,7 @@ Did we succeed?
 
   * If dashboard and fileselector are **not** on the same machine: Use the FQDN of the dashboard, and https (to be tested): `https://manatee.org` (replace manatee.org by the FQDN of the master node).
   * If dashboard and fileselector **are** on the same machine: Use `http://dashboard`, as they are connected to the same docker network.
-* Adapt the network to the docker network.
+* If your docker network is not called `vre`, please adapt it (i.e. the section `networks:   sdcvre_vre-dev:`).
 
 
 ### ODV service (AWI)
