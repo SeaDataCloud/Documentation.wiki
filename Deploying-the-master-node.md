@@ -118,6 +118,7 @@ Changes in the "dashboard" section of docker-compose.yml:
 * (Any permission change needed for the SSL certs???)
 * Adapt env variable `UNITY_REDIRECT=manatee.org/vre_login/callback`
 * Adapt the env variable `FORCE_ROOT_URL=manatee.org`
+* Adapt the env variable `syncer=http://syncer:5000/sync/bidirectional/manatee/service_host/`
 
 **Authentication**
 
