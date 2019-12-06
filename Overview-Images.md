@@ -49,9 +49,8 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 ## Fileselector
 
-**Deployment status**
-
-* Newest image: `registry-sdc.argo.grnet.gr/vre_fileselector:20191106-1`
+* Newest image: `registry-sdc.argo.grnet.gr/fileselector:20191206-1`: Added `forceScheme('https')`in Laravel. Now fileselector can run behing SSL proxy. ou need to set the env variable `FORCE_SCHEME: 'https'` for this. 
+* `registry-sdc.argo.grnet.gr/vre_fileselector:20191106-1`
 
 **Deployment history**
 
