@@ -92,6 +92,48 @@ mkdir "/srv/seadata/vre/sync"
 
 
 
+Note:
+
+If during your tests, you accidentally delete the data on the "target", you will get the error `The root of one of the replicas has been completely emptied. Unison may delete everything in the other replica` when you try the next synchronization.
+
+You can repair this easily:
+
+* Run a one-directional synchronization (rsync) to restore the data.
+* Then retry the bi-directional synchronization (unsion) to check if it worked fine, and to make sure the unison-archive-files are up to date.
+
+See:
+
+```
+
+# Try syncing and run into conflict/error:
+wget -O- http://orca.dkrz.de:5000/sync/bidirectional/dkrz/bluewhale/fritz/conflict/prefer_newer
+# HTTP request sent, awaiting response... 500 INTERNAL SERVER ERROR
+
+# Log output:
+syncer_1  | 2019-12-11 11:42:06,816 - synchronizer - WARNING - FAIL: a fatal error occurred, or the execution was interrupted.
+syncer_1  | 2019-12-11 11:42:06,817 - synchronizer - ERROR - Syncing failed: Contacting server... Connected [//xxx/fritz/files/Work -> //bluewhale.dkrz.de//xxx/sync_target/fritz_sync] Looking for changes   Waiting for changes from server Reconciling changes The root of one of the replicas has been completely emptied. Unison may delete everything in the other replica.  (Set the  'confirmbigdel' preference to false to disable this check.)  
+
+# Run one-directional sync to bring data back:
+wget -O- http://orca.dkrz.de:5000/sync/to_remote/dkrz/bluewhale/fritz/execute
+# HTTP request sent, awaiting response... 200 OK
+
+# See that data is back:
+# on target server:
+sudo ls -lpah /xxx/sync_target/fritz_sync
+total 20K
+drwxr-xr-x. 2 vre vre 123 Dec 11 12:44 ./
+drwxr-xr-x. 3 vre vre  24 Dec 11 12:43 ../
+-rw-r--r--. 1 vre vre  27 Dec 10 18:09 MYTESTFILE_src_51.txt
+-rw-r--r--. 1 vre vre  27 Dec 10 18:09 MYTESTFILE_tgt_92.txt
+
+# Run bidirectional sync to check if it worked (and to make sure archive files are ok):
+wget -O- http://orca.dkrz.de:5000/sync/bidirectional/dkrz/bluewhale/fritz/conflict/prefer_newer
+# HTTP request sent, awaiting response... 200 OK
+
+# Yeah!
+
+```
+
 ## Steps (per service)
 
 There may be separate machines for ODV, DIVA, etc. so in that case, only follow the steps of that service.
