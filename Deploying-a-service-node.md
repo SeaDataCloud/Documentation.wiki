@@ -198,6 +198,35 @@ Did we succeed?
 
 The file selector should now be available using https on port 7788 (where a nginx proxy listens and does the SSL termination for the actual file selector that does not listen on any port outside).
 
+### ODV New 2019-12-12
+
+Started by Sebastian and Merret, 12.12.2019
+
+* Make directory
+* Download the docker-compose.yml
+* Download the data:
+
+```
+mkdir ODV
+cd ODV
+curl -O https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/docker-compose.yml
+
+curl -O  https://webodv.awi.de/download/ODV.tgz
+curl -O https://webodv.awi.de/download/odv_5.1.7beta_linux-amd64_ubuntu-18.04.tgz
+curl -O https://webodv.awi.de/download/settings_webodv.tgz
+
+tar xfz ODV.tgz
+tar xfz odv_5.1.7beta_linux-amd64_ubuntu-18.04.tgz
+tar xfz settings_webodv.tgz
+
+#mkdir mysql_data_persistent
+
+```
+
+Changes in docker-compose.yml:
+
+* Change the path  `...` to where your synchronizer sends the Nextcloud data to (sync target).
+
 
 ### ODV service (AWI)
 
