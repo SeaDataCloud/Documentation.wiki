@@ -210,23 +210,30 @@ Started by Sebastian and Merret, 12.12.2019
 mkdir ODV
 cd ODV
 curl -O https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/docker-compose.yml
+curl -O https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/nginx_proxy.conf
 
+# download and untar:
 curl -O  https://webodv.awi.de/download/ODV.tgz
 curl -O https://webodv.awi.de/download/odv_5.1.7beta_linux-amd64_ubuntu-18.04.tgz
 curl -O https://webodv.awi.de/download/settings_webodv.tgz
-
 tar xfz ODV.tgz
 tar xfz odv_5.1.7beta_linux-amd64_ubuntu-18.04.tgz
 tar xfz settings_webodv.tgz
 
-#mkdir mysql_data_persistent
+# Make empty dir for mysql data:
+mkdir mysql_data_persistent
 
 ```
 
 Changes in docker-compose.yml:
 
 * Change the path  `...` to where your synchronizer sends the Nextcloud data to (sync target).
+* Change the setting `FORCE_ROOT_URL`
+* Change the `MYSQL_ROOT_PASSWORD` etc., also in health check
+* Change the `DASHBOARD_URL`
+* Change path to SSL certs so that they point to your SSL certs (and make sure that your private key has permission `400`)
 
+Note: On sdc-test.argo.grnet.gr, we have called the `db_odv` container `db`, for test reasons, and because on this machine, there is no other container of that name in the `vre` docker-network. On orca, or all machines that have dashboard and odv on the same machine, it must be called `odv_dc` to avoid name conflicts.
 
 ### ODV service (AWI)
 
