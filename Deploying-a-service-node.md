@@ -202,20 +202,20 @@ The file selector should now be available using https on port 7788 (where a ngin
 
 Started by Sebastian and Merret, 12.12.2019
 
-* Make directory
-* Download the docker-compose.yml
-* Download the data:
+* Make directory for ODV and a subdirectory for mysql
+* Download the docker-compose.yml, the nginx config, and the data
+* Make some changes to docker-compose.yml
 
 ```
 mkdir ODV
 cd ODV
+
 curl -O https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/docker-compose.yml
 curl -O https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/nginx_proxy.conf
-
-# download and untar:
 curl -O  https://webodv.awi.de/download/ODV.tgz
 curl -O https://webodv.awi.de/download/odv_5.1.7beta_linux-amd64_ubuntu-18.04.tgz
 curl -O https://webodv.awi.de/download/settings_webodv.tgz
+
 tar xfz ODV.tgz
 tar xfz odv_5.1.7beta_linux-amd64_ubuntu-18.04.tgz
 tar xfz settings_webodv.tgz
@@ -227,11 +227,13 @@ mkdir mysql_data_persistent
 
 Changes in docker-compose.yml:
 
-* Change the path  `...` to where your synchronizer sends the Nextcloud data to (sync target).
-* Change the setting `FORCE_ROOT_URL`
-* Change the `MYSQL_ROOT_PASSWORD` etc., also in health check
-* Change the `DASHBOARD_URL`
+* Change the path  `/path/to/your/sync/target` to where your synchronizer sends the Nextcloud data to (sync target, defined during synchronizer setup - we suggested to use `/srv/seadata/vre/sync` so that's likely your candidate).
+* Change the setting `FORCE_ROOT_URL` to your machine's FQDN
+* Change the `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD` (ask Sebastian or Merret for values)
+* Set the same values in the database's healthcheck line (`test: "/usr/bin/mysql --user=XXXXX --password=XXXXX --silent --execute \"SELECT 1;\""`, use the same values as `MYSQL_USER` and `MYSQL_PASSWORD`)
+* Change the `DASHBOARD_URL` to your dashboard's FQDN (and port)
 * Change path to SSL certs so that they point to your SSL certs (and make sure that your private key has permission `400`)
+* Change path to nginx health check so that they point to your nginx healthcheck file.
 
 Note: On sdc-test.argo.grnet.gr, we have called the `db_odv` container `db`, for test reasons, and because on this machine, there is no other container of that name in the `vre` docker-network. On orca, or all machines that have dashboard and odv on the same machine, it must be called `odv_dc` to avoid name conflicts.
 
