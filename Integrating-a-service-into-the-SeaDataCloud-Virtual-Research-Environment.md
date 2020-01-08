@@ -63,10 +63,34 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## Additional rules for services not based on JupyterHub
 
+Login/Authentication:
+
 * Please add a login mechanism to your service, and make sure that no user that is not logged in can access the service, *especially if user data is being used by your service*! (Most web frameworks offer this functionality, and you only have to specify how to check whether the credentials that a user presents are valid. In our case you need to verify a token. For this, see below).
 * You must accept POST requests to login a user. The way to reach your service from the dashboard is that a (invisible) form is sent with the action is to POST the user's username and token to your endpoint.
-* You must check the user's token (you receive the token by a POST request which leads the user to your service) at the dashboard endpoint <xyz> (Contact: Sebastian, Themis, Nick), and make sure that users who do not present a valid token cannot use the service, but return a 403 FORBIDDEN return code.
-* If a user was not logged in correctly, do not forward/redirect them to the login page, as users should not be able to login into separate services. Hide the login page behind some URL for devs/admins/testing.
+* You must check the user's token (you receive the token by a POST request, variable name `service_auth_token`, which leads the user to your service) via GET (future: via POST!) at the dashboard endpoint `<dashboard_url>/service_auth?service_auth_token=<value>` (response is a simple JSON that contains a string `true` or `false`. Contact for help: Sebastian, Themis, Nick), and make sure that users who do not present a valid token cannot use the service (either the response from the dashboard was `false`, or a non-200 HTTP code), but return a 403 FORBIDDEN return code.
+* If a user was not logged in correctly, do not forward/redirect them to your login page, as users should not be able to login into separate services. Hide your login page behind some URL for devs/admins/testing.
+
+Example in PHP, using Guzzle
+
+This code is present in the application's "Login" function. Note that the `dashboard_url` is an environment variable that you have in the container (in the docker-compose.yml).
+
+```
+       try{
+                $client = new Client(); //GuzzleHttp\Client
+                $dashboard_url = getenv('dashboard_url');
+                $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
+                $auth_request = $client->get($url);
+                $response = $auth_request->getBody();
+                if ($response == "false"){
+                    abort(401);
+                }
+            }
+            catch (\GuzzleHttp\Exception\ClientException $e) {
+                abort(401);
+            } 
+```
+Health check:
+
 * Please provide a healthcheck (one-line command or bash script that can run inside the container and have exit code 1 or 0) that we can use with docker-compose (Contact: Merret). Read this first: https://blog.sixeyed.com/docker-healthchecks-why-not-to-use-curl-or-iwr/
 
 
