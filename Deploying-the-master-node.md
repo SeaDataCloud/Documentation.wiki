@@ -77,6 +77,7 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 
 mkdir HEALTH
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/common/healthcheck_nginx.sh # into HEALTH
+chmod u+x healthcheck_nginx.sh
 
 ```
 
