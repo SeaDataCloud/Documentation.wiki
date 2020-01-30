@@ -70,6 +70,7 @@ chown -R 33:33 ./fake_userdirectories/alice/
 Now change settings in docker-compose:
 
 ```
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/for_testing_services/test_jupyterhub/docker-compose_template.yml
 cp docker-compose_template.yml docker-compose.yml
 vi docker-compose.yml
 ```
@@ -92,9 +93,10 @@ Optionally...
 
 ### Run it
 
-Finally, run:
+Finally, add the missing config file and run it:
 
 ```
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/for_testing_services/test_jupyterhub/jupyterhub_config.py
 docker-compose up
 ```
 
