@@ -82,13 +82,13 @@ What to change in docker-compose.yml:
 * The test password to be used for login: `TEST_PW: 'changeme!XYZXYZ'`
 * The absolute path to your fake user directories: `HOST_LOCATION_USERDIRS: '/XYZXYZ/fake_userdirectories'`
 * Add the name of your image to be tested in `DOCKER_JUPYTER_IMAGE: XYZXYZ` (there is two images that you can use for trying, a plain notebook `jupyterhub/singleuser:0.8` and Uni Liège's DIVA notebook `abarth/divand-jupyterhub:2020-01-27T1800`.
+* If your services does not run as uid 1000, you may have to change `RUN_AS_USER`/`RUN_AS_GROUP` to make sure the user's data is readable and writable for your service's process. (These settings, in case of Juypter Notebooks, change also under which uid / gid the process is run - with some restrictions, e.g. it is not easy to run them as 33 - in that case ask Merret for further instructions).
 
 Optionally...
 
 * Change the port where the service listens on, by changing port 443 to your desired port in this section: `ports:   - 443:8000`. (8000 is where JupyterHub listens inside the container, and should not be changed).
 * Change the location where your user's data will be mounted, which is by default into `/home/jovyan/work/nextcloud/`:  Change `USERDIR_INSIDE_CONTAINER: '/home/jovyan/work'`to the desired path. The "/nextcloud" part will be added.
 * Switch on SSL, by changing `USE_SSL: 'false'` to `USE_SSL: 'true'`. Note that in this case you must also add valid paths to SSL certificate and private key: `/XYZXYZ/ssl/certs/_cert_and_chain.pem` and `/XYZXYZ/ssl/private/server.key`, which are now commented out.
-* Change `RUN_AS_USER` and `RUN_AS_GROUP` to test if your service can switch uid and gid. Services based on Jupyter Notebooks should be able to use these settings? If your service is not based on Jupyter Notebook images, you must have implemented this to use this.
 
 
 ### Run it
