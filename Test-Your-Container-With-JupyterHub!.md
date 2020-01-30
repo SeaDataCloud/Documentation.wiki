@@ -24,7 +24,7 @@ docker login registry-sdc.argo.grnet.gr # for creds ask Themis
 docker pull registry-sdc.argo.grnet.gr/jupyterhub_vretest:20200120
 docker tag registry-sdc.argo.grnet.gr/jupyterhub_vretest:20200120 jupyterhub_vretest:20200120
 
-# OR: Build imag:
+# OR: Build image:
 # Get the material here:
 # https://github.com/SeaDataCloud/vre-config/tree/master/for_testing_services/BUILD_IMAGE
 cd BUILD_IMAGE
@@ -39,7 +39,7 @@ docker network create vre-test
 
 ### Fake user directories
 
-Now, make location for fake user directories. (In reality, this is where the user's NextCloud data would be, either mounted, or as a synchronized copy.)
+Now, make a location for fake user directories. (In reality, this is where the user's NextCloud data would be, either mounted, or as a synchronized copy.)
 
 ```
 mkdir /WHEREVER/jupyterhub_test
@@ -59,24 +59,15 @@ cd /WHEREVER/jupyterhub_test
 mkdir /fake_userdirectories/alice
 echo "test123" >> ./fake_userdirectories/alice/test.txt
 chown 1000:100 ./fake_userdirectories/alice/test.txt
-
-# Create fake NextCloud Data for user "alice"
-# Readable if your service runs as uid 33
-
-cd /WHEREVER/jupyterhub_test
-mkdir ./fake_userdirectories/alice
-echo "test123" >> ./fake_userdirectories/alice/testnc.txt
-chown -R 33:33 ./fake_userdirectories/alice/
-
-# Data created by NextCloud usually looks like this:
-#drwxr-xr-x 2 33 33 4.0K Dec 13 05:14 .
-#drwxr-xr-x 9 33 33 4.0K Dec 13 05:21 ../
-#-rw-r--r-- 1 33 33 801K Dec 13 05:14 Coast.jpg
-#-rw-r--r-- 1 33 33 572K Dec 13 05:14 Hummingbird.jpg
-#-rw-r--r-- 1 33 33 933K Dec 13 05:14 Nut.jpg
 ```
 
-Now change settings in docker-compose:
+Download the config file (can stay unchanged):
+```
+cd /WHEREVER/jupyterhub_test
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/for_testing_services/test_jupyterhub/jupyterhub_config.py
+```
+
+Now get the docker-compose file, and adapt some settings:
 
 ```
 cd /WHEREVER/jupyterhub_test
@@ -89,7 +80,7 @@ vi docker-compose.yml
 
 What to change in docker-compose.yml:
 
-* The test password to be used for login: `TEST_PW: 'changeme!XYZXYZ'`
+* The test password to be used for login - choose any value you want: `TEST_PW: 'changeme!XYZXYZ'`
 * The absolute path to your fake user directories: `HOST_LOCATION_USERDIRS: '/XYZXYZ/fake_userdirectories'`
 * Add the name of your image to be tested in `DOCKER_JUPYTER_IMAGE: XYZXYZ` (there is two images that you can use for trying, a plain notebook `jupyterhub/singleuser:0.8` and Uni Liège's DIVA notebook `abarth/divand-jupyterhub:2020-01-27T1800`.
 * If your services does not run as uid 1000, you may have to change `RUN_AS_USER`/`RUN_AS_GROUP` to make sure the user's data is readable and writable for your service's process. (These settings, in case of Juypter Notebooks, change also under which uid / gid the process is run - with some restrictions, e.g. it is not easy to run them as 33 - in that case ask Merret for further instructions).
@@ -103,18 +94,30 @@ Optionally...
 
 ### Run it
 
-Finally, add the missing config file and run it:
+Finally, run it:
 
 ```
 cd /WHEREVER/jupyterhub_test
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/for_testing_services/test_jupyterhub/jupyterhub_config.py
 docker-compose up
+```
+
+This will start the hub, and show you the hub's logs. You can stop it by Ctrl-C.
+
+Remove everything after testing by:
+
+```
+cd /WHEREVER/jupyterhub_test
+docker-compose down
+docker network rm vre-test
+
+# Remove every container separately:
+docker rm vretest-<username>
 ```
 
 
 ### Try it
 
-Now, the service should be available on port 443 (or another one, if you have changed it): `<yourhost:443`.
+Now, the service should be available on port 443 (or another one, if you have changed it): `<yourhost:443`. (Note that if you have not enabled SSL, it may be dangerous if port 443 is open in your firewall! Remember to close your service after testing!)
 
 If you go there with your browser, you should see a simple login form where you can provide the test username of your choice (any string withoutt special characters will do, e.g. `alice`), the password (what ou configured) and a display name (e.g. `Alice Doe Senior`).
 
@@ -122,5 +125,12 @@ If you go there with your browser, you should see a simple login form where you 
 * whether you can see the user data in `/home/jovyan/work/nextcloud` (or another place, if you have changed it in docker-compose!).
 * and anything else you'd like to function!
 
+Note that your containers will be named `vretest-<username>`. You can see their logs, and also get into their command line using these commands:
 
+```
+# logs:
+docker logs vretest-<username>
 
+# get into them:
+docker exec -it vretest-<username> /bin/bash
+```
