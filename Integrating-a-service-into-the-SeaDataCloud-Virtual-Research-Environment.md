@@ -47,6 +47,16 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 ## URL of your service (A)
 
 * If your service is deployed/spawned/managed by JupyterHub, it must listen inside its container on the path `0.0.0.0:<yourport>/user/<username>`, where you can read the username from the environment variable `VRE_USERNAME` (same value as `JUPYTERHUB_USERNAME`). You can choose your port, make sure you communicate it to the admins!
+* You can test the integration of your service yourself, see here: https://github.com/SeaDataCloud/Documentation/wiki/Integrating-a-service-into-the-SeaDataCloud-Virtual-Research-Environment
+
+## Environment variables (A)
+
+JupyterHub passes these variables for you to use freely:
+
+* VRE_USERNAME (the user's username, a unique string, e.g. "alice")
+* VRE_DISPLAYNAME (the user's display name, e.g. "Alice Doe", as obtained from Marine ID service).
+* NB_UID and NB_GID: These are the uid and gid that own the user data. Their values are 1000 and 100, so your service should run as these. (They are passed as environment variable because in a perfect world, your service would be able to change its own uid/gid based on these. JupyterNotebooks can. If you cannot change them at runtime, make sure your image does run as uid 1000, and that the uid is easily changeable in your Dockerfile.)
+
 
 ## Web Server / HTTP vs HTTPS / reverse proxying  (A+B)
 
