@@ -5,7 +5,9 @@ This is a simple test JupyterHub image where every user can log in with the same
 * `VRE_USERNAME` (the user's username, a unique string, e.g. "alice")
 * `VRE_DISPLAYNAME` (the user's display name, e.g. "Alice Doe", as obtained from Marine ID service).
 * `NB_UID` and `NB_GID`, these are the uid and gid that ideally your service should run as. (If you cannot change them at runtime, make sure your image does not run as root, and that the uid is easily changeable in your Dockerfile")
-* Note that JupyterHub will forward the user to the url `/user/<VRE_USERNAME>`, so your service should listen there!
+
+
+Please note that JupyterHub will forward the user to the url `/user/<VRE_USERNAME>`, so your service should listen there!
 
 ## How to?
 
@@ -30,7 +32,9 @@ Create test network:
 docker network create vre-test
 ```
 
-Now, make location for fake user directories:
+### Fake user directories
+
+Now, make location for fake user directories. (In reality, this is where the user's NextCloud data would be, either mounted, or as a synchronized copy.)
 
 ```
 mkdir ./fake_userdirectories
@@ -70,18 +74,22 @@ cp docker-compose_template.yml docker-compose.yml
 vi docker-compose.yml
 ```
 
+### Changes to docker-compose.yml
+
 What to change in docker-compose.yml:
 
 * The test password to be used for login: `TEST_PW: 'changeme!XYZXYZ'`
 * The absolute path to your fake user directories: `HOST_LOCATION_USERDIRS: '/XYZXYZ/fake_userdirectories'`
 * Add the name of your image to be tested in `DOCKER_JUPYTER_IMAGE: XYZXYZ` (there is two images that you can use for trying, a plain notebook `jupyterhub/singleuser:0.8` and Uni Liège's DIVA notebook `abarth/divand-jupyterhub:2020-01-27T1800`.
 
-
 Optionally...
 
-* Change the location where your user's data will be mounted, which is by default into `/home/jovyan/work/nextcloud/` (change `USERDIR_INSIDE_CONTAINER: '/home/jovyan/work'`to the desired path. The "/nextcloud" part will be added).
+* Change the location where your user's data will be mounted, which is by default into `/home/jovyan/work/nextcloud/`:  Change `USERDIR_INSIDE_CONTAINER: '/home/jovyan/work'`to the desired path. The "/nextcloud" part will be added.
 * Switch on SSL, by changing `USE_SSL: 'false'` to `USE_SSL: 'true'`. Note that in this case you must also add valid paths to SSL certificate and private key: `/XYZXYZ/ssl/certs/_cert_and_chain.pem` and `/XYZXYZ/ssl/private/server.key`, which are now commented out.
 * Change `RUN_AS_USER` and `RUN_AS_GROUP` to test if your service can switch uid and gid. Services based on Jupyter Notebooks should be able to use these settings? If your service is not based on Jupyter Notebook images, you must have implemented this to use this.
+
+
+### Run it
 
 Finally, run:
 
@@ -91,7 +99,7 @@ docker-compose up
 
 Then, the service should be available on port 443 (or another one, if you have changed it). YOu should see a simple login form where you can provide the username, the password and a display name.
 
-Try...
+### Try it
 
 * logging in using any username and the configured test-password, and see whether you get fowarded to your GUI.
 * whether you can see the user data in `/home/jovyan/work/nextcloud` (or another place, if you have changed it in docker-compose!).
