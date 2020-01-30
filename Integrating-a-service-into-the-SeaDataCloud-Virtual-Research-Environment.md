@@ -40,7 +40,8 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 
 ## Data access (A+B)
 
-* You can **access the user's data** at "/some/path" [TODO: Define the path!]. You can also write data there. [TODO: Anything about permissions/chown here?]. Any data written to somewhere else will be lost.
+* You can **access the user's data** at `/home/jovyan/work/nextcloud/`. Other paths (ending on `/nextcloud`) can be used too (by passing them into JupyterHub's environment as vaue `USERDIR_INSIDE_CONTAINER` - this has to be done by the admin, just tell them which path you need). Your process can also write data there. Any data written to somewhere else will be lost.
+* Note that the user's data is available to user with uid=1000, as a default, so ideally your service should also run as 1000 (otherwise, reading/writing may be a problem!). In some cases, this uid might be different, e.g. ODV. In doubt, chat with the admins to find out the current status.
 * (MAYBE IN THE FUTURE: You can access the static SeaDataNet products (read-only!) at "/some/path" [TODO]
 
 ## Web Server / HTTP vs HTTPS / reverse proxying  (A+B)
