@@ -1,11 +1,15 @@
 If you have a service that runs as one container per user, this is how you can test its integration with JupyterHub.
 
-This is a simple test JupyterHub image where every user can log in with the same password. The Hub spawns a container from your image, creates the user's directory (unless it exists) with uid=1000 and gid=100, and passes the following environment variables into your container for your usage:
+This is a simple test JupyterHub image where any user can log in with the same password.
+
+The Hub then runs a container from your image, creates the user's directory (unless it exists) with uid=1000 and gid=100, and passes the following environment variables into your container for your usage:
 
 * `VRE_USERNAME` (the user's username, a unique string, e.g. "alice")
 * `VRE_DISPLAYNAME` (the user's display name, e.g. "Alice Doe", as obtained from Marine ID service).
-* `NB_UID` and `NB_GID`, these are the uid and gid that ideally your service should run as. (If you cannot change them at runtime, make sure your image does not run as root, and that the uid is easily changeable in your Dockerfile")
+* `NB_UID` and `NB_GID`: These are the uid and gid that own the user data. Their values are 1000 and 100, so your service should run as these.
 
+  * Note 1: If you have not done this yet, you can change them using `RUN_AS_USER` and `RUN_AS_GROUP` in the docker-compose.yml, see below.
+  * Note 2: They are passed as environment variable because in a perfect world, your service would be able to change its own uid/gid based on these. JupyterNotebooks can. If you cannot change them at runtime, make sure your image does run as uid 1000, and that the uid is easily changeable in your Dockerfile.
 
 Please note that JupyterHub will forward the user to the url `/user/<VRE_USERNAME>`, so your service should listen there!
 
