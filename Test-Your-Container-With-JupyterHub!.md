@@ -1,22 +1,66 @@
+If you have a service that runs as one container per user, this is how you can test its integration with JupyterHub.
 
+This is a simple test JupyterHub image where every user can log in with the same password. The Hub spawns a container from your image, creates the user's directory (unless it exists) with uid=1000 and gid=100, and passes the following environment variables into your container for your usage:
+
+* `VRE_USERNAME` (the user's username, a unique string, e.g. "alice")
+* `VRE_DISPLAYNAME` (the user's display name, e.g. "Alice Doe", as obtained from Marine ID service).
+* `NB_UID` and `NB_GID`, these are the uid and gid that ideally your service should run as. (If you cannot change them at runtime, make sure your image does not run as root, and that the uid is easily changeable in your Dockerfile")
+* Note that JupyterHub will forward the user to the url `/user/<VRE_USERNAME>`, so your service should listen there!
 
 ## How to?
 
-To test your container with JupyterHub, just do these steps on a computer that has docker and docker-compose installed:
+Run these steps on a computer that has docker and docker-compose installed:
 
+Get the image:
 ```
-# Get image
+# Pull image:
 docker login registry-sdc.argo.grnet.gr # for creds ask Themis
 docker pull registry-sdc.argo.grnet.gr/jupyterhub_vretest:20200120
+docker tag registry-sdc.argo.grnet.gr/jupyterhub_vretest:20200120 jupyterhub_vretest:20200120
 
-# Create test network
+# OR: Build imag:
+# TODO!
+git clone xyz
+docker build -t jupyterhub_vretest:20200130 .
+```
+
+Create test network:
+
+```
 docker network create vre-test
 ```
 
-Now, make location for fake user directories. This is where directories for users will be created on login! Or you can create them manually before login, so that the data will be visible inside your container (if the permissions are correct).
+Now, make location for fake user directories:
 
 ```
 mkdir ./fake_userdirectories
+```
+
+This is where directories for users will be created on login.
+
+Or you can create them manually before login, so that the data will be visible inside your container (if the permissions are correct):
+
+```
+# Create fake data for user "alice"
+# Readable if your service runs as uid 1000
+
+mkdir ./fake_userdirectories/alice
+echo "test123" >> ./fake_userdirectories/alice/test.txt
+chown 1000:100 ./fake_userdirectories/alice/test.txt
+
+# Create fake NextCloud Data for user "alice"
+# Readable if your service runs as uid 33
+
+mkdir ./fake_userdirectories/alice
+echo "test123" >> ./fake_userdirectories/alice/testnc.txt
+chown -R 33:33 ./fake_userdirectories/alice/
+
+# Data created by NextCloud usually looks like this:
+#drwxr-xr-x 2 33 33 4.0K Dec 13 05:14 .
+#drwxr-xr-x 9 33 33 4.0K Dec 13 05:21 ../
+#-rw-r--r-- 1 33 33 801K Dec 13 05:14 Coast.jpg
+#-rw-r--r-- 1 33 33 572K Dec 13 05:14 Hummingbird.jpg
+#-rw-r--r-- 1 33 33 933K Dec 13 05:14 Nut.jpg
 ```
 
 Now change settings in docker-compose:
@@ -24,7 +68,6 @@ Now change settings in docker-compose:
 ```
 cp docker-compose_template.yml docker-compose.yml
 vi docker-compose.yml
-
 ```
 
 What to change in docker-compose.yml:
@@ -38,6 +81,7 @@ Optionally...
 
 * Change the location where your user's data will be mounted, which is by default into `/home/jovyan/work/nextcloud/` (change `USERDIR_INSIDE_CONTAINER: '/home/jovyan/work'`to the desired path. The "/nextcloud" part will be added).
 * Switch on SSL, by changing `USE_SSL: 'false'` to `USE_SSL: 'true'`. Note that in this case you must also add valid paths to SSL certificate and private key: `/XYZXYZ/ssl/certs/_cert_and_chain.pem` and `/XYZXYZ/ssl/private/server.key`, which are now commented out.
+* Change `RUN_AS_USER` and `RUN_AS_GROUP` to test if your service can switch uid and gid. Services based on Jupyter Notebooks should be able to use these settings? If your service is not based on Jupyter Notebook images, you must have implemented this to use this.
 
 Finally, run:
 
@@ -45,7 +89,7 @@ Finally, run:
 docker-compose up
 ```
 
-Then, the service should be available on port 443 (or another one, if you have changed it). YOu should see a simple login form.
+Then, the service should be available on port 443 (or another one, if you have changed it). YOu should see a simple login form where you can provide the username, the password and a display name.
 
 Try...
 
