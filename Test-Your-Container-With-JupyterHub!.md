@@ -98,9 +98,12 @@ Finally, run:
 docker-compose up
 ```
 
-Then, the service should be available on port 443 (or another one, if you have changed it). YOu should see a simple login form where you can provide the username, the password and a display name.
 
 ### Try it
+
+Now, the service should be available on port 443 (or another one, if you have changed it): `<yourhost:443`.
+
+If you go there with your browser, you should see a simple login form where you can provide the test username of your choice (any string withoutt special characters will do, e.g. `alice`), the password (what ou configured) and a display name (e.g. `Alice Doe Senior`).
 
 * logging in using any username and the configured test-password, and see whether you get fowarded to your GUI.
 * whether you can see the user data in `/home/jovyan/work/nextcloud` (or another place, if you have changed it in docker-compose!).
