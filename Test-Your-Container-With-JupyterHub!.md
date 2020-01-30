@@ -25,8 +25,9 @@ docker pull registry-sdc.argo.grnet.gr/jupyterhub_vretest:20200120
 docker tag registry-sdc.argo.grnet.gr/jupyterhub_vretest:20200120 jupyterhub_vretest:20200120
 
 # OR: Build imag:
-# TODO!
-git clone xyz
+# Get the material here:
+# https://github.com/SeaDataCloud/vre-config/tree/master/for_testing_services/BUILD_IMAGE
+cd BUILD_IMAGE
 docker build -t jupyterhub_vretest:20200130 .
 ```
 
@@ -41,6 +42,8 @@ docker network create vre-test
 Now, make location for fake user directories. (In reality, this is where the user's NextCloud data would be, either mounted, or as a synchronized copy.)
 
 ```
+mkdir /WHEREVER/jupyterhub_test
+cd /WHEREVER/jupyterhub_test
 mkdir ./fake_userdirectories
 ```
 
@@ -52,13 +55,15 @@ Or you can create them manually before login, so that the data will be visible i
 # Create fake data for user "alice"
 # Readable if your service runs as uid 1000
 
-mkdir ./fake_userdirectories/alice
+cd /WHEREVER/jupyterhub_test
+mkdir /fake_userdirectories/alice
 echo "test123" >> ./fake_userdirectories/alice/test.txt
 chown 1000:100 ./fake_userdirectories/alice/test.txt
 
 # Create fake NextCloud Data for user "alice"
 # Readable if your service runs as uid 33
 
+cd /WHEREVER/jupyterhub_test
 mkdir ./fake_userdirectories/alice
 echo "test123" >> ./fake_userdirectories/alice/testnc.txt
 chown -R 33:33 ./fake_userdirectories/alice/
@@ -74,6 +79,7 @@ chown -R 33:33 ./fake_userdirectories/alice/
 Now change settings in docker-compose:
 
 ```
+cd /WHEREVER/jupyterhub_test
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/for_testing_services/test_jupyterhub/docker-compose_template.yml
 cp docker-compose_template.yml docker-compose.yml
 vi docker-compose.yml
@@ -100,6 +106,7 @@ Optionally...
 Finally, add the missing config file and run it:
 
 ```
+cd /WHEREVER/jupyterhub_test
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/for_testing_services/test_jupyterhub/jupyterhub_config.py
 docker-compose up
 ```
