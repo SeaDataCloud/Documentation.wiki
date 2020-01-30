@@ -44,6 +44,10 @@ docker push registry-sdc.argo.grnet.gr/<yourservice>:2019xxyy
 * Note that the user's data is available to user with uid=1000, as a default, so ideally your service should also run as 1000 (otherwise, reading/writing may be a problem!). In some cases, this uid might be different, e.g. ODV. In doubt, chat with the admins to find out the current status.
 * (MAYBE IN THE FUTURE: You can access the static SeaDataNet products (read-only!) at "/some/path" [TODO]
 
+## URL of your service (A)
+
+* If your service is deployed/spawned/managed by JupyterHub, it must listen inside its container on the path `0.0.0.0:<yourport>/user/<username>`, where you can read the username from the environment variable `VRE_USERNAME` (same value as `JUPYTERHUB_USERNAME`). You can choose your port, make sure you communicate it to the admins!
+
 ## Web Server / HTTP vs HTTPS / reverse proxying  (A+B)
 
 * Please use **plain http**, as we will add reverse proxy with SSL termination
@@ -102,10 +106,12 @@ In order to have your service integrated in the VRE, please report the following
 **All services (A + B)**
 
 * The image name of your service
-* Whether they need the user's data mounted
+* Whether they need the user's data mounted, and where (admin: May have to set `USERDIR_INSIDE_CONTAINER` inside JupyterHub's docker-compose.yml)
 * Whether they need any static data mounted, and where to
-* How to set the UID under which your application will run
+* How to set the UID under which your application will run. Ideally, your container reads the environment variables `NB_UID` and `NB_GID` to set the uid and gid of the user running the service. If not, the safest is to run it as uid=1000 and gid=100 and remember how to change these.
 * Is there anything that needs to have a backup? Any data that is not easy to recreate? Containers are ephemeral, so anything needing persistence needs to be explicitly configured.
+* Which port your service listens on, inside your container (admin: Must configure `c.DockerSpawner.port=xxx OR
+c.DockerSpawner.container_port=xxx` in jupyterhub_config.py)
 
 
 **Non-JupyterHub-Services (B only):**
