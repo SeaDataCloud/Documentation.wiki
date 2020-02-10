@@ -56,7 +56,7 @@ Or you can create them manually before login, so that the data will be visible i
 # Readable if your service runs as uid 1000
 
 cd /WHEREVER/jupyterhub_test
-mkdir /fake_userdirectories/alice
+mkdir ./fake_userdirectories/alice
 echo "test123" >> ./fake_userdirectories/alice/test.txt
 chown 1000:100 ./fake_userdirectories/alice/test.txt
 ```
