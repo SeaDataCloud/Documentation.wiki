@@ -349,7 +349,48 @@ If you can see the HTML content there, but not outside the container, it might b
 
 ### ERDDAP subsetting service (IFREMER)
 
-* TODO
+10 February 2020
+
+ERDDAP runs as one container per user, spawned by JupyterHub.
+
+What settings are needed?
+
+* At the moment, ERDDAP still runs as uid `25849` and gid `10004`. This will be a problem once they will want to read user data.
+* As the ERDDAP service listens, inside its container, at port `8091`, we need to point JupyterHub to this port. By default, JuypterHub tries to access the service on port `8888` (Notebook's default server), so we change this by adding to JupyterHub config: `c.DockerSpawner.port=8091` and `c.DockerSpawner.container_port=8091`.
+* The ERDDAP service needs two volume mounts with static data: `/erddapData` and `/opt/tomcat8/webapps`.
+* The ERDDAP expects the environment variables `HOST_NAME` and `PORT_NAME`. These must be set in the docker-compose, and then added to the container's env, in jupyterhub_config.py.
+
+Additions/changes in jupyterhub_config.py:
+
+```
+# PORT
+c.DockerSpawner.port=8091
+c.DockerSpawner.container_port=8091
+
+# Tell the service where it will listen:
+container_env['POST_NAME'] = os.environ['PORT_NAME']
+container_env['HOST_NAME'] = os.environ['HOST_NAME']
+
+# Add the two directories:
+c.DockerSpawner.volumes = {
+    HOST_LOCATION_USERDIRS+'/{username}/': USERDIR_INSIDE_CONTAINER+'/nextcloud',
+    '/scratch/vre/erddap/static_data/runtime/data/':'/erddapData',
+    '/scratch/vre/erddap/static_data/runtime/tomcat/erddap-webapps/':'/opt/tomcat8/webapps',
+}
+```
+
+
+docker-compose.yml:
+
+```
+      DOCKER_JUPYTER_IMAGE: registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200210
+      RUN_AS_USER: 25849
+      RUN_AS_GROUP: 10004
+      HOST_NAME: 'bluewhale.dkrz.de'
+      PORT_NAME: 8888
+
+```
+
 
 ### BioQC service (VLIZ)
 
