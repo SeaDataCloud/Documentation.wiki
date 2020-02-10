@@ -11,7 +11,7 @@ The Hub then runs a container from your image, creates the user's directory (unl
   * Note 1: If you have not done this yet, you can change them using `RUN_AS_USER` and `RUN_AS_GROUP` in the docker-compose.yml, see below.
   * Note 2: They are passed as environment variable because in a perfect world, your service would be able to change its own uid/gid based on these. JupyterNotebooks can. If you cannot change them at runtime, make sure your image does run as uid 1000, and that the uid is easily changeable in your Dockerfile.
 
-Please note that JupyterHub will forward the user to the url `/user/<VRE_USERNAME>`, so your service should listen there! (If this is new to you, make sure you have read https://github.com/SeaDataCloud/Documentation/wiki/Integrating-a-service-into-the-SeaDataCloud-Virtual-Research-Environment).
+Please note that JupyterHub will forward the user to the url `/user/<VRE_USERNAME>` on port 8888, so your service should listen there! (If this is new to you, make sure you have read https://github.com/SeaDataCloud/Documentation/wiki/Integrating-a-service-into-the-SeaDataCloud-Virtual-Research-Environment). If port 8888 is not convenient for you, you can change it by adding `c.DockerSpawner.port=80` and `c.DockerSpawner.container_port=80` to the `jupyterhub_config.py`.
 
 ## How to?
 
