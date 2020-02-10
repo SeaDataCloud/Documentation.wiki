@@ -357,7 +357,7 @@ What settings are needed?
 
 * At the moment, ERDDAP still runs as uid `25849` and gid `10004`. This will be a problem once they will want to read user data.
 * As the ERDDAP service listens, inside its container, at port `8091`, we need to point JupyterHub to this port. By default, JuypterHub tries to access the service on port `8888` (Notebook's default server), so we change this by adding to JupyterHub config: `c.DockerSpawner.port=8091` and `c.DockerSpawner.container_port=8091`.
-* The ERDDAP service needs two volume mounts with static data: `/erddapData` and `/opt/tomcat8/webapps`.
+* The ERDDAP service needs two volume mounts with static data: `/erddapData` and `/opt/tomcat8/webapps`. Or rather, the `/erddapData` can be removed, instead we'll user the private user's workspace, mounted `/nextcloud`.
 * The ERDDAP expects the environment variables `HOST_NAME` and `PORT_NAME`. These must be set in the docker-compose, and then added to the container's env, in jupyterhub_config.py.
 
 Additions/changes in jupyterhub_config.py:
@@ -374,7 +374,7 @@ container_env['HOST_NAME'] = os.environ['HOST_NAME']
 # Add the two directories:
 c.DockerSpawner.volumes = {
     HOST_LOCATION_USERDIRS+'/{username}/': USERDIR_INSIDE_CONTAINER+'/nextcloud',
-    '/scratch/vre/erddap/static_data/runtime/data/':'/erddapData',
+    '/scratch/vre/erddap/static_data/runtime/data/':'/erddapData', # deprecated
     '/scratch/vre/erddap/static_data/runtime/tomcat/erddap-webapps/':'/opt/tomcat8/webapps',
 }
 ```
