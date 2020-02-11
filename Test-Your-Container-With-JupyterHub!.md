@@ -6,6 +6,7 @@ The Hub then runs a container from your image, creates the user's directory (unl
 
 * `VRE_USERNAME` (the user's username, a unique string, e.g. "alice")
 * `VRE_DISPLAYNAME` (the user's display name, e.g. "Alice Doe", as obtained from Marine ID service).
+* `FILESELECTION_PATH` (the path to the file(s), selected by the user in the fileselector prior to starting the service, relative to the user's NextCloud directory, .e.g `/Photos/Hummingbird.jpg` for the path `/.../nextclouddata/<username>/files/Photos/Hummingbird.jpg`).
 * `NB_UID` and `NB_GID`: These are the uid and gid that own the user data. Their values are 1000 and 100, so your service should run as these.
 
   * Note 1: If you have not done this yet, you can change them using `RUN_AS_USER` and `RUN_AS_GROUP` in the docker-compose.yml, see below.
