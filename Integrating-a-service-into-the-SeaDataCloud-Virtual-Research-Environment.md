@@ -96,8 +96,11 @@ This code is present in the application's "Login" function. Note that the `dashb
                 $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
                 $auth_request = $client->get($url);
                 $response = $auth_request->getBody();
-                if ($response == "false"){
+                if ($response != "true"){
                     abort(401);
+                    // The response might be "false" if the requester is logged in, but the presented token is wrong,
+                    // the response is HTML, if the requester is not logged in (as in this case, the endpoint redirects
+                    // to Marine-ID login, so we get HTML returned).
                 }
             }
             catch (\GuzzleHttp\Exception\ClientException $e) {
