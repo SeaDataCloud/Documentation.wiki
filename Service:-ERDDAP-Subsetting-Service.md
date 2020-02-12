@@ -17,10 +17,36 @@ Mounts:
 * Synced NextCloud user directories, from `/home/vre/nextcloud_data/` to `/nextcloud`
 * Some ERDDAP service stuff, provided by Leo, from `/home/vre/erddap_servicedata/` to `/opt/tomcat8/webapps`
 
-
-How to start the service:
+## How to change the image name:
 
 ```
 cd /root/erddap
-docker-compose up
+vi docker-compose.yml
+# change the line:
+#       DOCKER_JUPYTER_IMAGE: registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100
+
+# then restart the service!
+
 ```
+
+## How to restart the service:
+
+```
+cd /root/erddap
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f
+# (this command has a shortcut in ~/.bashrc, called "doco")
+```
+
+## Work in progress:
+
+* We switched off SSL in JuypterHub (by commenting-out the ssl settings in jupyterhub_config.py)
+* Kostas made nginx redirect from `jellyfish.argo.grnet.gr/erddap` to port 444
+* Now we tried passing `HOST_NAME=jellyfish.argo.grnet.gr/erddap` and `PORT_NAME=443` to ERDDAP (in docker-compose.yml), let's see if that does the trick!
+* Check if all works on: https://jellyfish.argo.grnet.gr/erddap
+
+To change back to working version:
+
+* Switch on SSL in JuypterHub (by removing the comments in the ssl settings in jupyterhub_config.py)
+* Change `HOST_NAME`to `jellyfish.argo.grnet.gr` and `PORT_NAME` to `444` in docker-compose.yml
+* Restart the service
+* Check if all works on: https://jellyfish.argo.grnet.gr:444
