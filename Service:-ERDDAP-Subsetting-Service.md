@@ -43,6 +43,8 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - 
 * Kostas made nginx redirect from `jellyfish.argo.grnet.gr/erddap` to port 444
 * Now we tried passing `HOST_NAME=jellyfish.argo.grnet.gr/erddap` and `PORT_NAME=443` to ERDDAP (in docker-compose.yml), let's see if that does the trick!
 * Check if all works on: https://jellyfish.argo.grnet.gr/erddap
+* Check if all works on: http://jellyfish.argo.grnet.gr:444
+* This also has to be adapted in the dashboard then! In the `POST` form that sends the user to the service!!
 
 To change back to working version:
 
@@ -50,3 +52,4 @@ To change back to working version:
 * Change `HOST_NAME`to `jellyfish.argo.grnet.gr` and `PORT_NAME` to `444` in docker-compose.yml
 * Restart the service
 * Check if all works on: https://jellyfish.argo.grnet.gr:444
+* This also has to be adapted in the dashboard then! In the `POST` form that sends the user to the service!!
