@@ -104,8 +104,8 @@ This code is present in the application's "Login" function. Note that the `dashb
        try{
                 $client = new Client(); //GuzzleHttp\Client
                 $dashboard_url = getenv('dashboard_url');
-                $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
-                $auth_request = $client->get($url);
+                TODO POST $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
+                TODO POST $auth_request = $client->get($url);
                 $response = $auth_request->getBody();
                 if ($response != "true"){
                     abort(401);
