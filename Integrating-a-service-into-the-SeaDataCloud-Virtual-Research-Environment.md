@@ -104,7 +104,7 @@ This code is present in the application's "Login" function. Note that the `dashb
        try{
             $client = new Client(); //GuzzleHttp\Client                                                                                                                                       
             $dashboard_url = getenv('dashboard_url');
-            $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
+            $url = $dashboard_url . '/service_auth?service_auth_token';
             //Log::info($url);                                                                                                                                                                
             $auth_request = $client->request('POST', $url, [
                 'form_params' => [
