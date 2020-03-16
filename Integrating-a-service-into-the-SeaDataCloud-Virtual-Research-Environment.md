@@ -102,21 +102,27 @@ This code is present in the application's "Login" function. Note that the `dashb
 
 ```
        try{
-                $client = new Client(); //GuzzleHttp\Client
-                $dashboard_url = getenv('dashboard_url');
-                TODO POST $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
-                TODO POST $auth_request = $client->get($url);
-                $response = $auth_request->getBody();
-                if ($response != "true"){
-                    abort(401);
-                    // The response might be "false" if the requester is logged in, but the presented token is wrong,
-                    // the response is HTML, if the requester is not logged in (as in this case, the endpoint redirects
-                    // to Marine-ID login, so we get HTML returned).
-                }
-            }
-            catch (\GuzzleHttp\Exception\ClientException $e) {
+            $client = new Client(); //GuzzleHttp\Client                                                                                                                                       
+            $dashboard_url = getenv('dashboard_url');
+            $url = $dashboard_url . '/service_auth?service_auth_token=' . $request->service_auth_token;
+            //Log::info($url);                                                                                                                                                                
+            $auth_request = $client->request('POST', $url, [
+                'form_params' => [
+                    'service_auth_token' => $request->service_auth_token
+                ]
+            ]);
+	    $response = $auth_request->getBody();
+            //Log::info("service_auth = " . $response);                                                                                                                                       
+	    if ($response != "true"){
                 abort(401);
-            } 
+            }
+        }
+        catch (\GuzzleHttp\Exception\ClientException $e) {
+	    abort(401);
+            //Log::info("Guzzle Exception");                                                                                                                                                  
+            //Log::info($e);                                                                                                                                                                  
+	}
+ 
 ```
 
 ## Health check (only services not based on JupyterHub) (B only):
