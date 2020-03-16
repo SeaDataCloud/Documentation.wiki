@@ -6,7 +6,19 @@ Basically there is two types of services:
 
 **(A) Services that consist of one container per user, interacting with the user with some HTML based GUI that is served by a web server in the container.** These services can be deployed and managed using JupyterHub, which cares for the proxying, the SSL termination, the login, the session management ... - so that the service developer only needs to develop their service.
 
+This is so far:
+
+* DIVA
+* ERDDAP
+
 **(B) Other services,** for example services that are developed as a full web application, that have their own user and session management, that serve many users per instance, ...
+
+This is so far:
+
+* ODV
+* NextCloud
+* Deltares-Visualisation (I think)
+* VLIZ-BioQC (I think)
 
 If your service is a one-instance-per-user service and runs a GUI over HTTP, it is probably most simple to rely on JupyterHub for the management, as it takes care of so many things.
 
@@ -76,9 +88,7 @@ JupyterHub passes these variables for you to use freely:
 * FUTURE: Include a notification for the user about how many days their container will be still available. For this, and endpoint will be made available by the dashboard to provide this info.
 
 
-## Additional rules for services not based on JupyterHub (B only)
-
-Login/Authentication (B only):
+## Login/Authentication (only services not based on JupyterHub) (B only):
 
 * Please add a login mechanism to your service, and make sure that no user that is not logged in can access the service, *especially if user data is being used by your service*! (Most web frameworks offer this functionality, and you only have to specify how to check whether the credentials that a user presents are valid. In our case you need to verify a token. For this, see below).
 * You must accept POST requests to login a user. The way to reach your service from the dashboard is that a (invisible) form is sent with the action is to POST the user's username and token to your endpoint.
@@ -107,7 +117,8 @@ This code is present in the application's "Login" function. Note that the `dashb
                 abort(401);
             } 
 ```
-Health check:
+
+## Health check (only services not based on JupyterHub) (B only):
 
 * Please provide a healthcheck (one-line command or bash script that can run inside the container and have exit code 1 or 0) that we can use with docker-compose (Contact: Merret). Read this first: https://blog.sixeyed.com/docker-healthchecks-why-not-to-use-curl-or-iwr/
 
