@@ -79,7 +79,7 @@ drwxr-x--- 7 isi_exp isi_exp 4.0K Apr 15 14:39 erddap/
 ```
 To redeploy, move the `erddap.war` to a different place (tomcat should now remove the directory `erddap`), then move it back to `/opt/tomcat8/webapps/` (tomcat should then recreate the `erddap` directory).
 
-### Enough memory / enough Java heap space?
+### Enough Java heap space?
 
 If you get a `404` when ERDDAP is loading, the memory may be a problem.
 
@@ -117,7 +117,7 @@ JAVA_OPTS= os.environ.get('JAVA_OPTS', '-Xms200M -Xmx200M')
 container_env['JAVA_OPTS'] = JAVA_OPTS
 ```
 
-**Overall container memory:**
+### Enough overall memory in the container?
 
 Depending on how much memory you need, also increase overall memory for the containers in the docker-compose.yml:
 
