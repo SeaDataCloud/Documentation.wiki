@@ -148,20 +148,69 @@ c.Spawner.mem_limit = MEMORY_LIMIT
 
 If you want to test on port 443 but without the nginx proxy. Note that the other services that run behind the nginx will not be accessible during this! 
 
-* Stop the nginx
-* Switch on SSL termination in JupyterHub (by removing the comments in the ssl settings in jupyterhub_config.py)
-* 
-* Restart the JupyterHub
+* Stop nginx (or leave it on if you want to keep nginx running): `cd /root/nginx && docker-compose stop`
+* Make JupyterHub listen directly to outside, on port 443 (or 444 if you want to keep nginx running on 443):
 
-If you want to leave the nginx running and bypass it, you'll have to deploy the JupyterHub on another port:
+```
+   ports:
+    - 443:8000
+```
 
-* Change the exposed port in JupyterHub's docker-compose.yml.
-* Change the port in the dashboard where users are sent! (Either temporarily on client side using the browser's HTML inspection tools, or temporarily on server side inside the dashboard container, or permanently in the dashboard image).
+* Mount the SSL certs:
+
+```
+     # SSL cert+key
+     - /root/cert/cert.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
+     - /root/cert/cert.key:/srv/jupyterhub/ssl/private/myhost.key:rw
+```
+
+* Switch on SSL:
+
+```
+   environment:
+   ...
+      SSL_OFF: 'false'
+```
+
+This switches on SSL termination in jupyterhub_config.py:
+
+```
+SSL_OFF = os.environ.get('SSL_OFF', 'false')
+SSL_OFF = (SSL_OFF.lower() == 'true')
+if not SSL_OFF:
+    c.JupyterHub.ssl_cert = '/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt'
+    c.JupyterHub.ssl_key = '/srv/jupyterhub/ssl/private/myhost.key'
+```
+
+* Restart the JupyterHub: `cd /root/erddap && doco`
+* If you have deployed JupsterHub on a different port than 443, you must change the port in the dashboard where users are sent! (Either temporarily on client side using the browser's HTML inspection tools, or temporarily on server side inside the dashboard container, or permanently in the dashboard image).
 
 ### To change back to proxied version:
 
-...
+* Only expose port 8000, not to the outside:
 
+```
+   ports:
+    - 8000
+```
+
+* Unmount the SSL certs:
+
+```
+     # SSL cert+key
+     #- /root/cert/cert.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
+     #- /root/cert/cert.key:/srv/jupyterhub/ssl/private/myhost.key:rw
+```
+
+* Switch off SSL:
+
+```
+   environment:
+   ...
+      SSL_OFF: 'true'
+```
+* Restart the JupyterHub: `cd /root/erddap && doco`
+* Change back to port 443 in the dashboard, in case that was changed
 
 ### Locations in container
 
