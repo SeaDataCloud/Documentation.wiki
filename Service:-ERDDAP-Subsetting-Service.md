@@ -51,14 +51,41 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - 
 
 ## Troubleshooting / previously solved problems
 
-### Check...
+### User data
 
-* Check if the nextcloud data is really where is it expected, and whether it is accessible by the correct user.
-* Check if the webapps are really deployed.
+User data is expected in `/nextcloud`. It should be directly the user's data, so no directory with the user's name first, and no `files` directory, ...
+
+The same path that is passed by the file selector must be findable on this path.
+
+```
+si_exp@d7c0bdff8a30:/usr/local/apache2$ ls -lpah /nextcloud/
+total 16K
+drwxr-xr-x  4 isi_exp users   4.0K Apr 15 11:57 ./
+drwxr-xr-x  1 root    root    4.0K Apr 15 16:04 ../
+drwxr-xr-x  4 isi_exp isi_exp 4.0K Apr 15 11:57 ERDDAP_test_data/
+...
+```
 
 
+### Are the webapps deployed? / Redeploy
 
-### Java memory
+The `erddap.war` should be in `/opt/tomcat8/webapps/`, and also a `erddap` directory, created by the tomcat:
+
+```
+docker exec -it containername /bin/bash
+
+isi_exp@d7c0bdff8a30:/usr/local/apache2$ ls /opt/tomcat8/webapps/
+erddap	erddap.war
+isi_exp@d7c0bdff8a30:/usr/local/apache2$ ls /opt/tomcat8/webapps/ -lpah
+total 490M
+drwxr-xr-x 3 isi_exp isi_exp 4.0K Apr 15 14:39 ./
+drwxr-xr-x 1 isi_exp ditiisi 4.0K Mar  6 11:25 ../
+drwxr-x--- 7 isi_exp isi_exp 4.0K Apr 15 14:39 erddap/
+-rw-r--r-- 1 isi_exp isi_exp 490M Oct 17 10:16 erddap.war
+```
+To redeploy, move the `erddap.war` to a different place (tomcat should now remove the directory `erddap`), then move it back to `/opt/tomcat8/webapps/` (tomcat should then recreate the `erddap` directory).
+
+### Enough memory / enough Java heap space?
 
 If you get a `404` when ERDDAP is loading, the memory may be a problem.
 
