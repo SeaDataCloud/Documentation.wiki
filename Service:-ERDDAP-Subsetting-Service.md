@@ -46,10 +46,110 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - 
 * Check if all works on: http://jellyfish.argo.grnet.gr:444
 * This also has to be adapted in the dashboard then! In the `POST` form that sends the user to the service!!
 
-To change back to working version:
 
-* Switch on SSL in JuypterHub (by removing the comments in the ssl settings in jupyterhub_config.py)
-* Change `HOST_NAME`to `jellyfish.argo.grnet.gr` and `PORT_NAME` to `444` in docker-compose.yml
-* Restart the service
-* Check if all works on: https://jellyfish.argo.grnet.gr:444
-* This also has to be adapted in the dashboard then! In the `POST` form that sends the user to the service!!
+
+
+## Troubleshooting / previously solved problems
+
+### Check...
+
+* Check if the nextcloud data is really where is it expected, and whether it is accessible by the correct user.
+* Check if the webapps are really deployed.
+
+
+
+### Java memory
+
+If you get a `404` when ERDDAP is loading, the memory may be a problem.
+
+In that case, the log contains this text:
+
+```
+While trying to load datasetID=SeaDataNet_inSitu (after 2005 ms)
+java.lang.RuntimeException: datasets.xml error on or before line #984: Your query produced too much data.  Try to request less data.  The request needs more memory (284 MB) than is ever safely available in this Java setup (185 MB). (TableWriterAll.cumulativeTable)
+
+```
+
+To check whether that's in the log:
+```
+docker exec -it containername /bin/bash
+grep -r "more memory" /opt/tomcat8/content/erddap/erddapDirectory/logs/
+```
+
+*Increase memory (Java Heap Space)*
+
+Please read this: https://crunchify.com/how-to-change-jvm-heap-setting-xms-xmx-of-tomcat/
+
+Increase heap space for ERDDAP Java JVM in the docker-compose.yml:
+
+```
+   environment:
+      ...
+      JAVA_OPTS: '-Xms800M -Xmx800M'
+```
+
+This will be picked up in the jupyterhub_config.py:
+
+```
+JAVA_OPTS= os.environ.get('JAVA_OPTS', '-Xms200M -Xmx200M')
+...
+container_env['JAVA_OPTS'] = JAVA_OPTS
+```
+
+**Overall container memory:**
+
+Depending on how much memory you need, also increase overall memory for the containers in the docker-compose.yml:
+
+```
+   environment:
+      ...
+      MEMORY_LIMIT: '2G'
+```
+
+This will be picked up in the jupyterhub_config.py:
+
+```
+MEMORY_LIMIT = os.environ.get('MEMORY_LIMIT', '2G')
+...
+# https://github.com/jupyterhub/dockerspawner#memory-limits
+c.Spawner.mem_limit = MEMORY_LIMIT
+```
+
+
+
+### Testing without the nginx proxy
+
+If you want to test on port 443 but without the nginx proxy. Note that the other services that run behind the nginx will not be accessible during this! 
+
+* Stop the nginx
+* Switch on SSL termination in JupyterHub (by removing the comments in the ssl settings in jupyterhub_config.py)
+* 
+* Restart the JupyterHub
+
+If you want to leave the nginx running and bypass it, you'll have to deploy the JupyterHub on another port:
+
+* Change the exposed port in JupyterHub's docker-compose.yml.
+* Change the port in the dashboard where users are sent! (Either temporarily on client side using the browser's HTML inspection tools, or temporarily on server side inside the dashboard container, or permanently in the dashboard image).
+
+### To change back to proxied version:
+
+...
+
+
+### Locations in container
+
+```
+# the log:
+isi_exp@d7c0bdff8a30:/usr/local/apache2$ ls /opt/tomcat8/content/erddap/erddapDirectory/logs/
+emailLog2020-04-15.txt	emailLog2020-04-16.txt	log.txt
+
+# the dataset config XML files:
+isi_exp@d7c0bdff8a30:/usr/local/apache2$ ls /opt/tomcat8/content/erddap/
+datasets.xml  datasets_profile.xml.bk  datasets_template.xml  datasets_timeserie.xml.bk  datasets_trajectory.xml.bk  erddapDirectory  images  setup.xml
+```
+
+### Getting into the container as root
+
+```
+docker exec -it -u root containername /bin/bash
+```
