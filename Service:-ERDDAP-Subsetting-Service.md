@@ -2,15 +2,15 @@
 
 ## Basic info
 
-For every user, a ERDDAP container is started by a JupyterHub instance. JupyterHub does the user authentication, starts the container, and redirects the user to the container.
+For every user, a ERDDAP container is started by a JupyterHub instance. JupyterHub does the user authentication, starts the container, and redirects the user to the container. The user's NextCloud data is also bind-mounted by JupyterHub.
 
-The service is running on `jellyfish.argo.grnet.gr`, port 444, as plain http, as we will try to use the nginx proxy for the SSL termination - Kostas is working on this (2020-02-12)!
+The service is running on `jellyfish.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://jellyfish.argo.grnet.gr/erddap`
 
 ## Deployment
 
 * JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub:20200211_erddap-2`
-* ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100` (the `100` stands for the image version running with uid `1000`).
-* Service runs as uid 1000, to be able to read/write the synced user data.
+* ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100` (the `100` stands for the image version running with uid `1000`). Now: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200306-2`.
+* Service runs as uid 1000, called `isi_exp` in the container (with group 1000) to be able to read/write the synced user data.
 
 Mounts: 
 
@@ -39,13 +39,7 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - 
 
 ## Work in progress:
 
-* We switched off SSL in JuypterHub (by commenting-out the ssl settings in jupyterhub_config.py)
-* Kostas made nginx redirect from `jellyfish.argo.grnet.gr/erddap` to port 444
-* Now we tried passing `HOST_NAME=jellyfish.argo.grnet.gr/erddap` and `PORT_NAME=443` to ERDDAP (in docker-compose.yml), let's see if that does the trick!
-* Check if all works on: https://jellyfish.argo.grnet.gr/erddap
-* Check if all works on: http://jellyfish.argo.grnet.gr:444
-* This also has to be adapted in the dashboard then! In the `POST` form that sends the user to the service!!
-
+* Waiting for the NextCloud data from `sdc-test.argo.grnet.gr` to be NFS mounted to `jellyfish`.
 
 
 
