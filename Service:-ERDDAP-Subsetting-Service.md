@@ -231,9 +231,27 @@ Copying the logs and setup.xml to Leo's NextCloud:
 
 ```
 # setup.xml
-USER_NAME='vre_lbruvrylmarineidorg9tjzpyb7'
+USER_NAME='vre_buurmanmarineidorgr8255g4x'
 LOG_OWNER='vre_lbruvrylmarineidorg9tjzpyb7'
-docker cp erddap-${USER_NAME}:/opt/tomcat8/content/erddap/setup.xml /nfs-import/${LOG_OWNER}/files/service_logs/${USER_NAME}/setup.xml 
 
-# TEST
+# See what's in there:
+docker exec erddap-${USER_NAME} ls -lpah /opt/tomcat8/logs/
+docker exec erddap-${USER_NAME} ls -lpah /opt/tomcat8/logs/
+docker exec erddap-${USER_NAME} ls -lpah /opt/tomcat8/content/erddap/
+docker exec erddap-${USER_NAME} ls -lpah /opt/tomcat8/content/erddap/erddapDirectory/
+docker exec erddap-${USER_NAME} ls -lpah /opt/tomcat8/content/erddap/erddapDirectory/logs/
+
+# Copy setup.xml
+docker cp erddap-${USER_NAME}:/opt/tomcat8/content/erddap/setup.xml /nfs-import/${LOG_OWNER}/files/service_logs/
+docker cp erddap-${USER_NAME}:/opt/tomcat8/content/erddap/erddapDirectory/logs/log.txt /nfs-import/${LOG_OWNER}/files/service_logs/
+docker cp erddap-${USER_NAME}:/opt/tomcat8/logs/localhost_access_log.2020-04-28.txt /nfs-import/${LOG_OWNER}/files/service_logs/
+
+# Chown
+chown -R 33:1000 /nfs-import/${LOG_OWNER}/files/service_logs
+
+# Check
+ls -lpah /nfs-import/${LOG_OWNER}/files/service_logs/
+ls -lpah /nfs-import/${LOG_OWNER}/files/service_logs/leos_container
+ls -lpah /nfs-import/${LOG_OWNER}/files/service_logs/merrets_container
+
 ```
