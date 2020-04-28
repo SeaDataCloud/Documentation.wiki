@@ -122,4 +122,130 @@ wget -O- http://orca.dkrz.de:5000/sync/bidirectional/dkrz/bluewhale/fritz/confli
 # Yeah!
 
 ```
+## How to redeploy the syncer
 
+```
+# development on local laptop
+cd /home/merret/work/githubrepos/VRE/vre-data-synchronization-tool
+# do stuff
+# commit
+```
+
+Make sure to adapt the `FROM` statement in `Dockerfile_2_nginx_uwsgi`, so the correct base image gets used:
+
+```
+# on local laptop
+# adapt FROM statement to use today's image tag
+vi Dockerfile_2_nginx_uwsgi 
+
+# ideally also adapt the docker image tag in build instructions at the
+# bottom of these two:
+vi Dockerfile_1_flask_only
+vi Dockerfile_2_nginx_uwsgi
+
+git push origin
+```
+
+I build my images on orca server:
+
+```
+# on orca
+cd /home/dkrz/k204208/STACKS/BUILD_IMAGES/SYNCER/
+git pull
+```
+
+These are the build instructions:
+```
+TAG='xxx-as33' # e.g. 20200428-as33
+docker build --file Dockerfile_1_flask_only -t syncer_flask:${TAG} .
+
+# When you have build a new image of the syncer_flask, then adapt the
+# FROM statement in the Dockerfile_2_nginx_uwsgi, and build a new one:
+vi Dockerfile_2_nginx_uwsgi
+docker build --file Dockerfile_2_nginx_uwsgi -t registry-sdc.argo.grnet.gr/syncer_wsgi:${TAG} .
+docker push registry-sdc.argo.grnet.gr/syncer_wsgi:${TAG}
+```
+
+Now pull on the server where it runs (sdc-test.argo.grnet.gr):
+```
+# on sdc-test
+docker pull registry-sdc.argo.grnet.gr/syncer_wsgi:XXXX
+cd /root/syncerhome
+vi docker-compose.yml # adapt tag
+
+```
+Now remove unison archive files **on remote**
+
+```
+# on bluewhale
+sudo su - vre
+ls -lpah /home/vre/.unison
+rm -rf /home/vre/.unison/*
+ls -lpah /home/vre/.unison
+```
+
+Then restart it:
+```
+# on sdc-test
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+## How to reset the sync
+
+*"It is safe to “brainwash” Unison by deleting its archive files on both replicas. The next time it runs, it will assume that all the files it sees in the replicas are new."* [https://www.cis.upenn.edu/~bcpierce/unison/download/releases/stable/unison-manual.html]
+
+* Delete .unison files on remote (in the `HOME` of the user who runs unison there)
+* Delete .unison files on syncer (inside its container - this step can be omitted if you remove and redeploy the syncer)
+
+When to do this?
+
+* WIP
+
+What is the behaviour in next sync?
+
+* I assume it will send all files from A to B, and all from B to A, and for those that exist in both places, it will take the newer one or whichever preference is specified.
+
+```
+# on bluewhale
+sudo su - vre
+ls -lpah /home/vre/.unison
+rm -rf /home/vre/.unison/*
+ls -lpah /home/vre/.unison
+```
+
+Then the syncer
+
+```
+docker exec -it syncerhome_syncer_1 /bin/bash
+ls -lpah /var/www/.unison
+rm -rf /var/www/.unison/*
+l/s -lpah /var/www/.unison
+```
+
+
+## How to test the sync
+
+```
+# on sdc-test
+echo "blabla" > /nfs-export/vre_xxxmarineidxxxx/files/TESTFILE_SYNC_CENTRAL.txt
+```
+
+```
+# on bluewhale
+echo "blabla" > /.../sync_from_athens/nextcloud_data/vre_xxxmarineidxxxx/files/TESTFILE_SYNC_REMOTE.txt
+```
+
+Now in the GUI
+
+* To to private workspace
+* Maybe also create a test file here
+* Click sync
+* Go out and back in
+
+How to check?
+
+Do you see all the files...
+
+* In the GUI?
+* On bluewhale? `ls -lpah /.../sync_from_athens/nextcloud_data/vre_xxxmarineidxxxx/files/`
+* On sdc-test? `ls -lpah /nfs-export/vre_xxxmarineidxxxx/files/`
