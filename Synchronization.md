@@ -122,6 +122,19 @@ wget -O- http://orca.dkrz.de:5000/sync/bidirectional/dkrz/bluewhale/fritz/confli
 # Yeah!
 
 ```
+
+# Troubleshooting / Maintenance
+
+## Checkout logs
+
+```
+docker logs syncerhome_syncer_1
+```
+
+## Possible errors
+
+* Often, root-owned test files cause a `http 500` Internal Server Error
+
 ## How to redeploy the syncer
 
 ```
