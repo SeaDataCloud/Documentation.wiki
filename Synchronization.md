@@ -249,3 +249,17 @@ Do you see all the files...
 * In the GUI?
 * On bluewhale? `ls -lpah /.../sync_from_athens/nextcloud_data/vre_xxxmarineidxxxx/files/`
 * On sdc-test? `ls -lpah /nfs-export/vre_xxxmarineidxxxx/files/`
+
+
+## How to run a test
+
+```
+docker exec -it syncerhome_syncer_1 /bin/bash
+pip install requests --user
+python
+import requests
+username='vre_pillepalle' #  username='all_users'
+resp = requests.post('http://syncer_proxy/sync/bidirectional/', data=dict(site='hamburg', host='bluewhale', username=username))
+resp
+resp.content
+```
