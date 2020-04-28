@@ -223,3 +223,17 @@ datasets.xml  datasets_profile.xml.bk  datasets_template.xml  datasets_timeserie
 ```
 docker exec -it -u root containername /bin/bash
 ```
+
+
+### Dev access to container-private logs
+
+Copying the logs and setup.xml to Leo's NextCloud:
+
+```
+# setup.xml
+USER_NAME='vre_lbruvrylmarineidorg9tjzpyb7'
+LOG_OWNER='vre_lbruvrylmarineidorg9tjzpyb7'
+docker cp erddap-${USER_NAME}:/opt/tomcat8/content/erddap/setup.xml /nfs-import/${LOG_OWNER}/files/service_logs/${USER_NAME}/setup.xml 
+
+# TEST
+```
