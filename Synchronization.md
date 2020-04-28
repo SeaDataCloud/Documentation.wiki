@@ -159,11 +159,11 @@ vi Dockerfile_2_nginx_uwsgi
 git push origin
 ```
 
-I build my images on orca server:
+I build my images on bluewhale server:
 
 ```
-# on orca
-cd /home/dkrz/k204208/STACKS/BUILD_IMAGES/SYNCER/
+# on bluewhale
+cd /home/dkrz/k204208/STACKS/BUILD_IMAGES/SYNCER/vre-data-synchronization-tool
 git pull
 ```
 
