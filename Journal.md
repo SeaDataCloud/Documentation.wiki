@@ -8,6 +8,12 @@ Merret, 2020-04-24
 
 * Changed source path from `/root/vrehome/nextcloud/nextcloud_all` to `/nfs-export` (mounted to `/srv/syncer/source/`), because an NFS share that is accessible from both `scr-test` and `jellyfish` was created to carry the NextCloud data.
 
+Merret, 2020-04-xx
+
+**Syncer**
+
+* Added sync to bluewhale. I created a new key pair for this, the sync to jellyfish might not work now, but it does not need to, as we have NFS for that.
+
 Merret, 2020-04-27
 
 **Syncer**
