@@ -252,3 +252,30 @@ chown 1000 /var/lib/docker/containers/
 
 # now it works for the dummy one!
 ```
+
+Delete contents
+
+```
+docker exec -it logstore_elastic_1 /bin/bash
+curl -X DELETE 'http://localhost:9200/_all'
+curl -X DELETE 'http://localhost:9200/[indexname]'
+curl -X DELETE 'http://localhost:9200/filebeat-7.6.2'
+curl -X DELETE 'http://localhost:9200/filebeat-7.6.2-2020.05.13-000001'
+
+```
+
+## View the ElasticSearch content
+
+```
+# Which indices exist?
+https://sdc-test.argo.grnet.gr:9200/logs/_stats/?pretty=true
+
+# Node stats
+https://sdc-test.argo.grnet.gr:9200/logs/_cat/nodes?v&pretty
+
+# Check out one index:
+https://sdc-test.argo.grnet.gr:9200/logs/<index_name>/_search?pretty
+https://sdc-test.argo.grnet.gr:9200/logs/filebeat-7.6.2/_search?pretty
+https://sdc-test.argo.grnet.gr:9200/logs/devlogs-2020.05.13/_search?pretty
+```
+
