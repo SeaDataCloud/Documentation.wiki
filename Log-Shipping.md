@@ -1,6 +1,7 @@
 Get started...
 
 ```
+cd /root/
 mkdir logshipping
 cd logshipping/
 
@@ -10,10 +11,13 @@ docker network create logshipping
 
 ```
 
+
 ## Filebeat
 
 Set up Filebeat:
+
 ```
+cd /root/logshipping
 mkdir logreader
 cd logreader
 vi filebeat.yml
@@ -78,11 +82,26 @@ output.console:
 
 ## ElasticSearch
 
-Set up ElasticSearch with an nginx proxy that does HTTP Basic auth:
+Set up ElasticSearch with an nginx proxy that does HTTP Basic auth.
+
 ```
-cd ../
+cd /root/logshipping
 mkdir logstore
 cd logstore
+```
+
+### HTTP Basic Auth
+
+Following: https://docs.nginx.com/nginx/admin-guide/security-controls/configuring-http-basic-authentication/
+
+```
+yum install httpd-tools
+htpasswd -c ./.htpasswd developer
+```
+
+### Set up ElasticSearch:
+
+```
 mkdir elasticdata
 chown 1000:1000 elasticdata
 vi docker-compose.yml
