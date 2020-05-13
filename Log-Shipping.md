@@ -301,8 +301,6 @@ Check out one index:
 * https://sdc-test.argo.grnet.gr:9200/logs/devlogs_sdctest-2020.05.13/_search?pretty (change date!)
 * https://sdc-test.argo.grnet.gr:9200/logs/devlogs-2020.05.13/_search?pretty (change date!)
 
-```
-
 Search for all entries with a certain tag:
 
 ```
