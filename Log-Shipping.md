@@ -1,4 +1,4 @@
-Get started...
+Get started on main machine (sdc-test):
 
 ```
 cd /root/
@@ -195,6 +195,8 @@ networks:
 
 filebeat.yml:
 
+Make sure you change the word `jellyfish` against whichever hostname you run this on, so developers can retrieve the logs from the host they look for!
+
 ```
 # https://www.elastic.co/guide/en/beats/filebeat/master/filebeat-input-container.html
 
@@ -211,10 +213,10 @@ output.console:
   pretty: true
 
 # For the index naming:
-setup.template.name: "devlogs"
-setup.template.pattern: "devlogs-*"
+setup.template.name: "devlogs_jellyfish"
+setup.template.pattern: "devlogs_jellyfish-*"
 setup.ilm.enabled: auto
-setup.ilm.rollover_alias: "devlogs"
+setup.ilm.rollover_alias: "devlogs_jellyfish"
 #setup.ilm.pattern: "{now/d}-000001"
 setup.ilm.pattern: "{now/d}"
 
@@ -224,11 +226,11 @@ setup.ilm.pattern: "{now/d}"
 # on this machine:
 #output.elasticsearch:
 #  hosts: ["elastic:9200"]
-#  index: "devlogs-%{+yyyy.MM}"
+#  index: "devlogs_jellyfish-%{+yyyy.MM}"
 # on the remote machine:
 output.elasticsearch:
   hosts: ["sdc-test.argo.grnet.gr:9222"]
-  index: "devlogs-%{+yyyy.MM}"
+  index: "devlogs_jellyfish-%{+yyyy.MM}"
 
 ```
 
@@ -240,6 +242,8 @@ docker pull docker.elastic.co/beats/filebeat:7.6.2
 cd /root
 mkdir /logshipping
 cd logshipping
+vi docker-compose.yml   # add content
+vi filebeat.yml         # add content
 
 ```
 
@@ -250,42 +254,50 @@ Also the elasticsearch output needs a different URL.
 
 ## Troubleshooting
 
+Note that the directories containing the logs have to be visible to Filebeat, which runs as uid `1000`.
+
+**TODO: Docker writes the logs as `root:root`, how to solve this?**
+
 ```
-# create dummy log
+# create dummy log...
 mkdir /var/lib/docker/containers/dummy
 vi /var/lib/docker/containers/dummy/dummy-json.log
-chown -R 1000:1000 /var/lib/docker/containers/dummy/
 
+# chown to 1000
+chown -R 1000:1000 /var/lib/docker/containers/dummy/
 # still does not work
 
+# chown also parent dir
 chown 1000 /var/lib/docker/containers/
-
 # now it works for the dummy one!
 ```
 
-Delete contents
+Delete contents of an index, after testing
 
 ```
 docker exec -it logstore_elastic_1 /bin/bash
-curl -X DELETE 'http://localhost:9200/_all'
-curl -X DELETE 'http://localhost:9200/[indexname]'
-curl -X DELETE 'http://localhost:9200/filebeat-7.6.2'
-curl -X DELETE 'http://localhost:9200/filebeat-7.6.2-2020.05.13-000001'
+#curl -X DELETE 'http://localhost:9200/_all' # CAREFUL!!!
+#curl -X DELETE 'http://localhost:9200/[indexname]'
+#curl -X DELETE 'http://localhost:9200/filebeat-7.6.2'
+#curl -X DELETE 'http://localhost:9200/filebeat-7.6.2-2020.05.13-000001'
 
 ```
 
 ## View the ElasticSearch content
 
-```
-# Which indices exist?
-https://sdc-test.argo.grnet.gr:9200/logs/_stats/?pretty=true
+Which indices exist?
 
-# Node stats
-https://sdc-test.argo.grnet.gr:9200/logs/_cat/nodes?v&pretty
+* https://sdc-test.argo.grnet.gr:9200/logs/_stats/?pretty=true
 
-# Check out one index:
-https://sdc-test.argo.grnet.gr:9200/logs/<index_name>/_search?pretty
-https://sdc-test.argo.grnet.gr:9200/logs/filebeat-7.6.2/_search?pretty
-https://sdc-test.argo.grnet.gr:9200/logs/devlogs-2020.05.13/_search?pretty
+Node stats
+
+* https://sdc-test.argo.grnet.gr:9200/logs/_cat/nodes?v&pretty
+
+Check out one index:
+
+* https://sdc-test.argo.grnet.gr:9200/logs/<index_name>/_search?pretty
+* https://sdc-test.argo.grnet.gr:9200/logs/filebeat-7.6.2/_search?pretty
+* https://sdc-test.argo.grnet.gr:9200/logs/devlogs-2020.05.13/_search?pretty
+
 ```
 
