@@ -6,8 +6,11 @@ cd logshipping/
 
 docker pull docker.elastic.co/elasticsearch/elasticsearch:7.6.2
 docker pull docker.elastic.co/beats/filebeat:7.6.2
+docker network create logshipping
 
 ```
+
+## Filebeat
 
 Set up Filebeat:
 ```
@@ -17,6 +20,63 @@ vi filebeat.yml
 vi docker-compose.yml
 ```
 
+docker-compose:
+
+```
+version: '3.3'
+services:
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.6.2
+    restart: always
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml
+      - /var/lib/docker/containers:/var/lib/docker/containers
+    #ports:
+    #  - "8001:443"
+    networks:
+      - logshipping
+    depends_on:
+      - elastic
+    #healthcheck:
+    #  test: ["CMD", "/bin/healthcheck.sh"]
+    #  interval: 60s
+    #  timeout: 30s
+    #  retries: 5
+
+networks:
+  logshipping:
+    external: true
+
+```
+
+filebeat.yml:
+
+```
+# https://www.elastic.co/guide/en/beats/filebeat/master/filebeat-input-container.html
+
+filebeat.inputs:
+- type: container
+  stream: all
+  paths:
+    - '/var/lib/docker/containers/*/*.log'
+#- type: log
+#  enabled: false
+#  paths:
+#    - /bla/var/log/*.log
+
+# https://www.elastic.co/guide/en/beats/filebeat/current/console-output.html
+output.console:
+  enabled: true
+  pretty: true
+
+# https://www.elastic.co/guide/en/beats/filebeat/master/elasticsearch-output.html
+#output.elasticsearch:
+#  hosts: ["elastic:9200"]
+
+```
+
+
+## ElasticSearch
 
 Set up ElasticSearch with an nginx proxy that does HTTP Basic auth:
 ```
@@ -27,4 +87,116 @@ mkdir elasticdata
 chown 1000:1000 elasticdata
 vi docker-compose.yml
 vi nginx.conf
+```
+
+docker-compose:
+
+```
+version: '3.3'
+
+services:
+
+  nginx:
+    image: nginx
+    restart: always
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./.htpasswd:/etc/nginx/.htpasswd
+      - /root/HEALTH/healthcheck_nginx.sh:/bin/healthcheck.sh
+    ports:
+      - "9200:443"  # with TLS
+    networks:
+      - logshipping
+    depends_on:
+      - elastic
+    healthcheck:
+      test: ["CMD", "/bin/healthcheck.sh"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+
+  elastic:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.6.2
+    restart: always
+    volumes:
+      - ./elasticdata:/usr/share/elasticsearch/data
+    ports:
+      - "9200"
+      #- "9300:9300"
+    networks:
+      - logshipping
+    environment:
+      - discovery.type=single-node
+      #- node.name=elastic1
+      #- cluster.name=es-docker-cluster
+      #- discovery.seed_hosts=es01,es03
+      #- cluster.initial_master_nodes=es01,es02,es03
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cat/indices"]
+      interval: 60s
+      timeout: 30s
+      retries: 5
+
+networks:
+  logshipping:
+    external: true
+
+```
+
+nginx config:
+
+```
+upstream elastic_http {
+    server elastic:9200;
+}
+
+
+server {
+    listen       443 ssl;
+    server_name  localhost;
+    ssl_certificate     /etc/ssl/certs/myhost.crt;
+    ssl_certificate_key /etc/ssl/private/myhost.key;
+
+    #access_log  /var/log/nginx/host.access.log  main;
+
+    location / {
+        root   /usr/share/nginx/html;
+        index  index.html index.htm;
+    }
+
+    location /elastic {
+
+        limit_except GET {
+            deny  all;
+        }
+
+        auth_basic           "Elastic";
+        auth_basic_user_file /etc/nginx/.htpasswd;
+        proxy_pass http://elastic_http/$1;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location  ~ /elastic/(.*)$ {
+
+        limit_except GET {
+            deny  all;
+        }
+
+        auth_basic           "Elastic";
+        auth_basic_user_file /etc/nginx/.htpasswd;
+        proxy_pass http://elastic_http/$1;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    error_page   500 502 503 504  /50x.html;
+    location = /50x.html {
+        root   /usr/share/nginx/html;
+    }
+}
 ```
