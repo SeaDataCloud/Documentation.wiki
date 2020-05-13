@@ -303,3 +303,11 @@ Check out one index:
 
 ```
 
+Search for all entries with a certain tag:
+
+```
+curl -X GET --user <user>:<password> "https://sdc-test.argo.grnet.gr:9200/logs/_search?pretty" -H 'Content-Type: application/json' -d'{ "query": { "term": { "tags": { "value": "bioqc", "boost": 1.0 } } }}'
+```
+
+
+
