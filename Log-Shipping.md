@@ -291,13 +291,15 @@ Which indices exist?
 
 Node stats
 
-* https://sdc-test.argo.grnet.gr:9200/logs/_cat/nodes?v&pretty
+* https://sdc-test.argo.grnet.gr:9200/logs/_cat/nodes?v&pretty (useful for what exactly?)
 
 Check out one index:
 
-* https://sdc-test.argo.grnet.gr:9200/logs/<index_name>/_search?pretty
-* https://sdc-test.argo.grnet.gr:9200/logs/filebeat-7.6.2/_search?pretty
-* https://sdc-test.argo.grnet.gr:9200/logs/devlogs-2020.05.13/_search?pretty
+* https://sdc-test.argo.grnet.gr:9200/logs/<index_name>/_search?pretty (add index name)
+* https://sdc-test.argo.grnet.gr:9200/logs/filebeat-7.6.2/_search?pretty (default)
+* https://sdc-test.argo.grnet.gr:9200/logs/devlogs_jellyfish-2020.05.13/_search?pretty (change date!)
+* https://sdc-test.argo.grnet.gr:9200/logs/devlogs_sdctest-2020.05.13/_search?pretty (change date!)
+* https://sdc-test.argo.grnet.gr:9200/logs/devlogs-2020.05.13/_search?pretty (change date!)
 
 ```
 
