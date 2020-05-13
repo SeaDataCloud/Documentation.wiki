@@ -12,73 +12,6 @@ docker network create logshipping
 ```
 
 
-## Filebeat
-
-Set up Filebeat:
-
-```
-cd /root/logshipping
-mkdir logreader
-cd logreader
-vi filebeat.yml
-vi docker-compose.yml
-```
-
-docker-compose:
-
-```
-version: '3.3'
-services:
-  filebeat:
-    image: docker.elastic.co/beats/filebeat:7.6.2
-    restart: always
-    volumes:
-      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml
-      - /var/lib/docker/containers:/var/lib/docker/containers
-    #ports:
-    #  - "8001:443"
-    networks:
-      - logshipping
-    depends_on:
-      - elastic
-    #healthcheck:
-    #  test: ["CMD", "/bin/healthcheck.sh"]
-    #  interval: 60s
-    #  timeout: 30s
-    #  retries: 5
-
-networks:
-  logshipping:
-    external: true
-
-```
-
-filebeat.yml:
-
-```
-# https://www.elastic.co/guide/en/beats/filebeat/master/filebeat-input-container.html
-
-filebeat.inputs:
-- type: container
-  stream: all
-  paths:
-    - '/var/lib/docker/containers/*/*.log'
-#- type: log
-#  enabled: false
-#  paths:
-#    - /bla/var/log/*.log
-
-# https://www.elastic.co/guide/en/beats/filebeat/current/console-output.html
-output.console:
-  enabled: true
-  pretty: true
-
-# https://www.elastic.co/guide/en/beats/filebeat/master/elasticsearch-output.html
-#output.elasticsearch:
-#  hosts: ["elastic:9200"]
-
-```
-
 
 ## ElasticSearch
 
@@ -218,4 +151,104 @@ server {
         root   /usr/share/nginx/html;
     }
 }
+```
+
+
+
+## Filebeat
+
+Set up Filebeat:
+
+```
+cd /root/logshipping
+mkdir logreader
+cd logreader
+vi filebeat.yml
+vi docker-compose.yml
+```
+
+docker-compose:
+
+```
+version: '3.3'
+services:
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.6.2
+    restart: always
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml
+      - /var/lib/docker/containers:/var/lib/docker/containers
+    #ports:
+    #  - "8001:443"
+    networks:
+      - logshipping
+    depends_on:
+      - elastic
+    #healthcheck:
+    #  test: ["CMD", "/bin/healthcheck.sh"]
+    #  interval: 60s
+    #  timeout: 30s
+    #  retries: 5
+
+networks:
+  logshipping:
+    external: true
+
+```
+
+filebeat.yml:
+
+```
+# https://www.elastic.co/guide/en/beats/filebeat/master/filebeat-input-container.html
+
+filebeat.inputs:
+- type: container
+  stream: all
+  paths:
+    - '/var/lib/docker/containers/*/*.log'
+#- type: log
+#  enabled: false
+#  paths:
+#    - /bla/var/log/*.log
+
+# https://www.elastic.co/guide/en/beats/filebeat/current/console-output.html
+output.console:
+  enabled: true
+  pretty: true
+
+# https://www.elastic.co/guide/en/beats/filebeat/master/elasticsearch-output.html
+#output.elasticsearch:
+#  hosts: ["elastic:9200"]
+
+```
+
+
+### Filebeat on other machines:
+
+```
+docker pull docker.elastic.co/beats/filebeat:7.6.2
+cd /root
+mkdir /logshipping
+cd logshipping
+
+```
+
+Add the docker-compose.yml, but the network has to be called `vre`.
+
+Also the elasticsearch output needs a different URL.
+
+
+## Troubleshooting
+
+```
+# create dummy log
+mkdir /var/lib/docker/containers/dummy
+vi /var/lib/docker/containers/dummy/dummy-json.log
+chown -R 1000:1000 /var/lib/docker/containers/dummy/
+
+# still does not work
+
+chown 1000 /var/lib/docker/containers/
+
+# now it works for the dummy one!
 ```
