@@ -10,7 +10,7 @@ On the local machine (where syncer runs, where NextCloud runs...):
 
 * Create a HOME directory for this service: `mkdir syncerhome && cd syncerhome`
 * Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it, and the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
-
+* Create a directory in syncerhome `.unison` to contain the unison archive files: `mkdir .unison && chown 1000:100 .unison` (note: In Athens currently run as `33:33`)
 * WIP Create user 1000 and group 100: `sudo groupadd -g 100 vre` and `sudo useradd -u 1000 -m vre -g vre` (or: `sudo useradd -u 1000 -m vre -g 100`). (WIP Possibly set a password for user vre to enable `ssh-keycopy`)
 * Create OpenSSH key pair to be used to log into the remote nodes: `ssh-keygen -t rsa -b 2048 -f vre-sync-key`
 * Make sure the private key has only permissions by the user themselves (`0400` or `0600`), otherwise SSH will complain --> seems to be ok by default.
@@ -27,6 +27,7 @@ On the local machine (where syncer runs, where NextCloud runs...):
 Changes to docker-compose:
 
 * Bind-mount the nextcloud data to `/srv/syncer/source/`, by adapting the path "/path/to/nextcloud_data" so it matches the path to the NextCloud data on your machine.
+* Bind mount `.unison` to `/var/www/.uninson`
 * Bind-mount ssh keys into the container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 * Bind-mount the ssh private key (with which you can ssh-login to the service machines) to "/srv/syncer/KEYS/privkey", by adapting the path "./KEYS/vre-rsync-key" so it points to your private key on your system.
 * Adapt the env variable `HOST=manatee` to point to your own host (so that the service knows when to do a local sync)
@@ -208,7 +209,7 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 *"It is safe to “brainwash” Unison by deleting its archive files on both replicas. The next time it runs, it will assume that all the files it sees in the replicas are new."* [https://www.cis.upenn.edu/~bcpierce/unison/download/releases/stable/unison-manual.html]
 
 * Delete .unison files on remote (in the `HOME` of the user who runs unison there)
-* Delete .unison files on syncer (inside its container - this step can be omitted if you remove and redeploy the syncer)
+* Delete .unison files on syncer (inside its container - this step can be omitted if you remove and redeploy the syncer) - note that we now bind-mount these, so no need to go into the container to delete them!
 
 When to do this?
 
