@@ -138,8 +138,8 @@ NEXTCLOUDDIR="/nfs-export"  # in Athens
 mkdir $NEXTCLOUDDIR
 chown 33:33 $NEXTCLOUDDIR
 
-# other:
-mkdir $HOMEDIR/nextcloud
+# for settings:
+mkdir $HOMEDIR/nextcloud_settings
 # permissions?
 ```
 
@@ -148,7 +148,7 @@ Changes in the "workspace" section of docker-compose.yml:
 * Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
 * Set `overwritehost` to this server's FQDN
 * Bind-mount the data directory (`NEXTCLOUDDIR`) to `/var/www/html/data:rw`
-* Bind-mount the other directory (`./nextcloud`) to `/var/www/html:rw`
+* Bind-mount the other directory (`./nextcloud_settings`) to `/var/www/html:rw`
 
 
 ### Proxies
