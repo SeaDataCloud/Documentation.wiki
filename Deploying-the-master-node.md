@@ -158,8 +158,7 @@ Changes in docker-compose.yml:
 
 ### Synchronization service
 
-See: 
-https://github.com/SeaDataCloud/Documentation/wiki/syncer/
+See: https://github.com/SeaDataCloud/Documentation/wiki/Synchronization
 
 
 
