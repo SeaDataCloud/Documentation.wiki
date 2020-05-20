@@ -45,15 +45,14 @@ docker network create vre
 
 Dashboard and NextCloud will run in a common `docker-compose.yml`, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
-* Create a directory to run the services, called `vrehome`
+* Create a directory to run the services, called `dashboard` (in Athens it's called `vrehome`).
 * Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
 
 ```
-HOMEDIR="/opt/vre/dashboard" # Oxford
-HOMEDIR="/root/vrehome"      # Athens
-
-mkdir $HOMEDIR
-cd $HOMEDIR
+mkdir /opt/vre/dashboard # in Oxford
+cd /opt/vre/dashboard    # in Oxford
+#mkdir /root/vrehome # in Athens
+#cd /root/vrehome    # in Athens
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
 ```
 
@@ -66,26 +65,24 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 
 ### Dashboard user database (mysql)
 
-The dashboard uses mysql for the user database. It is included in the docker-compose, so you do not need to install it.
+The dashboard uses mysql for the user database. It is included in the docker-compose, so you do not need to install mysql.
 
-You can choose the location where mysql will store the data. You can create it in the /root/vrehome, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem. The same goes for the backup directory.
+You can choose the location where mysql will store the data. You can store it in the /opt/vre/dashboard/mysql_data, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem. The same goes for the backup directory.
 
 * Create a directory that will be used by mysql to store the data, called `mysql_data`.
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
-* Create, somewhere on your system, a backup directory called `mysql_backups`. (This is where the _mysql-dumper_ service, which is also in the docker-compose file, will store its SQL dumps.
+* Create a backup directory called `mysql_backups`. (This is where the _mysql-dumper_ service, which is also in the docker-compose file, will store its SQL dumps).
 * Make sure this backup directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 
 ```
 # create dir for data:
-MYSQLDIR="/wherever/is/convenient/mysql_data"
-MYSQLDIR="/root/vrehome/mysql_data/"  # in Athens
-mkdir $MYSQLDIR
+mkdir /opt/dashboard/mysql_data   # or wherever you have space
+#mkdir /root/vrehome/mysql_data   # in Athens
 # + change permissions ???
 
 # create dir for dumps:
-SQLDUMPDIR="/path/to/backup/location/mysql_backups"
-SQLDUMPDIR="/root/vrehome/mysql_backups/dashboard_mysql"  # in Athens
-mkdir $SQLDUMPDIR
+mkdir /opt/dashboard/mysql_backups                   # or wherever you have space
+#mkdir /root/vrehome/mysql_backups/dashboard_mysql   # in Athens
 # + add backup mechanism for the sql dumps directory
 ```
 
@@ -95,8 +92,11 @@ The docker-compose and some other resouces:
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
-mkdir $HOMEDIR/mysql_resources
-cd $HOMEDIR/mysql_resources
+mkdir /opt/vre/dashboard/mysql_resources
+cd  /opt/vre/dashboard/mysql_resources
+# in Athens:
+#mkdir /root/vrehome/mysql_resources
+#cd  /root/vrehome/mysql_resources
 wget <docker-entrypoint-initdb.d>
 # permissions?
 ```
@@ -104,8 +104,8 @@ wget <docker-entrypoint-initdb.d>
 
 Change in the "mysql" and "dumper" section of docker-compose.yml:
 
-* Bind-mount the `MYSQLDIR` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
-* Bind-mount your backup directory `SQLDUMPDIR` to `/srv/mysql/backup` (in dumper service) (as read-write)
+* Bind-mount the `mysql_resources` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
+* Bind-mount your backup directory `mysql_backups` to `/srv/mysql/backup` (in dumper service) (as read-write)
 * Change mysql variables (`MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) in both services (ask Sebastian or Merret for values)
 * You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
@@ -115,9 +115,9 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 * Bind-mount the ssh keys into the dashboard container in docker-compose.yml
 * (Any permission change needed for the SSL certs???)
-* Adapt env variable `UNITY_REDIRECT=manatee.org/vre_login/callback`
-* Adapt the env variable `FORCE_ROOT_URL=manatee.org`
-* Adapt the env variable `syncer=http://syncer:5000/sync/bidirectional/manatee/service_host/`
+* Adapt env variable `UNITY_REDIRECT=manatee.org/vre_login/callback` (FQDN of this server + `/vre_login/callback`)
+* Adapt the env variable `FORCE_ROOT_URL=manatee.org` (FQDM of this server)
+* Adapt the env variable `syncer=http://syncer:5000/sync/bidirectional/manatee/service_host/` [TODO]
 
 ### Authentication
 
@@ -126,20 +126,24 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 ### NextCloud
 
-* Make a directory where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
-* This directory should be exposed for services running in the same data centre, but on different VMs, so e.g. as NFS, or on some shared filesystem, or whatever. In Athens, it is an NFS server!
+You can choose the location where NextCloud will store the users' data. You can store it in the /opt/vre/dashboard/nextcloud_data/, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem.
+
+* Make a directory `nextcloud_data` where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
+* This directory should be exposed for services running in the same data centre, but on different VMs, i.e. as NFS  (or on some shared filesystem, or whatever. In Athens, it is an NFS server!)
 * Make sure this directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
-* Also, create a directory for other NextCloud things, in the `HOMEDIR`.
+* Also, create a directory for other NextCloud things, called `nextcloud_settings`.
 
 ```
 # for user data
-NEXTCLOUDDIR="/somewhere/nextcloud_all"
-NEXTCLOUDDIR="/nfs-export"  # in Athens
-mkdir $NEXTCLOUDDIR
-chown 33:33 $NEXTCLOUDDIR
+mkdir /opt/vre/dashboard/nextcloud_data   # or wherever you have space
+#mkdir /opt/vre/dashboard/nextcloud_data  # in Oxford
+#mkdir /nfs-export                        # in Athens
+chown 33:33 /opt/vre/dashboard/nextcloud_data
 
 # for settings:
-mkdir $HOMEDIR/nextcloud_settings
+mkdir /opt/vre/dashboard/nextcloud_settings
+#mkdir /opt/vre/dashboard/nextcloud_settings # in Oxford
+#mkdir /root/vrehome/nextcloud               # in Athens
 # permissions?
 ```
 
@@ -147,7 +151,7 @@ Changes in the "workspace" section of docker-compose.yml:
 
 * Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
 * Set `overwritehost` to this server's FQDN
-* Bind-mount the data directory (`NEXTCLOUDDIR`) to `/var/www/html/data:rw`
+* Bind-mount the data directory (`/.../nextcloud_data`) to `/var/www/html/data:rw`
 * Bind-mount the other directory (`./nextcloud_settings`) to `/var/www/html:rw`
 
 
@@ -158,7 +162,8 @@ Future: There will be just one proxy
 * Download the nginx config files "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf) and "nginx_workspace.conf"   (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf)
 
 ```
-cd /root/vrehome
+cd /opt/vre/dashboard/ # in Oxford
+# cd /root/vrehome     # in Athens
 wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf
 wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf
 
