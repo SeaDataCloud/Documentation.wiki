@@ -1,6 +1,6 @@
 Last changed: Merret, 2020-05-20
 
-This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node - in Athens this is sdc-test.argo.grnet.gr). Example names for service nodes will be any marine animal with **s** (for **s**ervices, e.g. seagull, stingray...).
+This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node - in Athens this is sdc-test.argo.grnet.gr). Example names for service nodes will be any marine animal with **s** (for **s**ervices, e.g. *seagull*, *stingray*...).
 
 **ALL OF THIS IS WIP!!**
 
@@ -11,7 +11,7 @@ This is for the site that runs the VRE core services: Dashboard and NextCloud. T
 * A volume (size: [TODO]) exposed as NFS for other services to mount.
 * https certificate (not self-signed)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
-* Other services to install: wget, git [TODO: What for? Still needed?]
+* Other services to install: wget, git [TODO: What is git for? Still needed?]
 
 ```
 yum install git
@@ -27,6 +27,7 @@ yum install wget
 ### Common to all machines
 
 * Please read this page for some common stuff: https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
+* Decide on the parent directory for all things vre, e.g. `/opt/vre` in STFC or `/root/` in Athens, and create it.
 
 ### Docker registry and docker network
 
@@ -42,16 +43,17 @@ docker network create vre
 
 ### Home directory for Dashboard and NextCloud
 
-Dashboard and NextCloud will run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
+Dashboard and NextCloud will run in a common `docker-compose.yml`, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
 * Create a directory to run the services, called `vrehome`
 * Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
 
 ```
-cd /root # or wherever you are deploying your services!
-# We'll use /root here, as this is where services are deployed in Athens.
-mkdir /root/vrehome
-cd /root/vrehome
+HOMEDIR="/opt/vre/dashboard" # Oxford
+HOMEDIR="/root/vrehome"      # Athens
+
+mkdir $HOMEDIR
+cd $HOMEDIR
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
 ```
 
