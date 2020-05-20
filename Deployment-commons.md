@@ -87,6 +87,18 @@ mkdir /root/cert
 mkdir /root/HEALTH
 ```
 
+Nginx health check is probably needed on every machines, so:
+
+* Download healthcheck file
+* Make it executable (I think by the user who runs docker, or by root might be enough)
+
+```
+# currently on Athens version:
+cd /root/HEALTH
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/common/healthcheck_nginx.sh
+# make it executable
+```
+
 ## Installing unison
 
 * Only on service nodes where data has to be synchronized to, i.e. nodes that cannot access the NextCloud data or directly or via NFS.
