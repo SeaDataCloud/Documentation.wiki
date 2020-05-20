@@ -1,8 +1,6 @@
 Last changed: Merret, 2020-05-20
 
-This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node), and *manatee.org* as its FQDM.
-
-Example names for service nodes will be any marine animal with **s** (for **s**ervices, e.g.  *seahorse.org*, *seagull.org*).
+This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node - in Athens this is sdc-test.argo.grnet.gr). Example names for service nodes will be any marine animal with **s** (for **s**ervices, e.g. seagull, stingray...).
 
 **ALL OF THIS IS WIP!!**
 
@@ -10,6 +8,7 @@ Example names for service nodes will be any marine animal with **s** (for **s**e
 
 * VM or server running Linux (the steps below are run on Linux Debian 7)
 * Hardware specs: [TODO]
+* A volume (size: [TODO]) exposed as NFS for other services to mount.
 * https certificate (not self-signed)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
 * Other services to install: wget, git [TODO: What for? Still needed?]
