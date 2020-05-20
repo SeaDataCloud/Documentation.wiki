@@ -23,12 +23,14 @@ yum install wget
 * The hostname vre.seadatanet.org should point to this (DNS alias? Redirect?)
 * uids: The services run in containers as users 33 and 1000. If this is not convenient, you might think about mapping them (see https://docs.docker.com/engine/security/userns-remap/)
 
-## Steps:
+## Preparation
 
-
-### Preparation
+### Common to all machines
 
 * Please read this page for some common stuff: https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
+
+### Docker registry and docker network
+
 * Login to the SeaDataCloud Docker Registry (for the credentials, ask Themis/Merret/Sebastian), also see on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
 * Create the docker-network that all services will share:
 
@@ -36,12 +38,9 @@ yum install wget
 docker network create vre
 ```
 
+### Home directory for Dashboard and NextCloud
 
-### Dashboard and NextCloud
-
-They run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
-
-Here are the steps:
+Dashboard and NextCloud will run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
 * Create a directory to run the services, called `vrehome`
 * Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
@@ -55,7 +54,7 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 ```
 
 
-**Dashboard user database (mysql)**
+### Dashboard user database (mysql)
 
 The dashboard uses mysql for the user database. It is included in the docker-compose.
 
@@ -84,7 +83,7 @@ Change in the "mysql" and "dumper" section of docker-compose.yml:
 * Mount your back directory to `/srv/mysql/backup` (in dumper service)
 * You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
-**Dashboard itself**
+### Dashboard itself
 
 Changes in the "dashboard" section of docker-compose.yml:
 
@@ -94,12 +93,12 @@ Changes in the "dashboard" section of docker-compose.yml:
 * Adapt the env variable `FORCE_ROOT_URL=manatee.org`
 * Adapt the env variable `syncer=http://syncer:5000/sync/bidirectional/manatee/service_host/`
 
-**Authentication**
+### Authentication
 
 * Register the client as an OAuth client: Sebastian does this, please ask him!
 
 
-**NextCloud**
+### NextCloud
 
 * For NextCloud, make directory, readable+writeable by uid 33. This will be the directory where NextCloud stores all its persistent data. It will be mounted to the container.
 * Deploy backup routine for this dir (e.g. cronjob with rsync)
@@ -117,7 +116,7 @@ Changes in the "workspace" section of docker-compose.yml:
 * Add the data directory (`/somewhere/nextcloud_all`) to the volume mounts (mount to `/var/www/html:rw` - **not** to .../data !! That was earlier, and it was wrong and caused losing user's accounts upon reboot)
 
 
-**Proxies**
+### Proxies
 
 Future: There will be just one proxy
 
@@ -135,7 +134,7 @@ Changes in docker-compose.yml:
 * Bind-mount ssh keys into the proxy containers in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
 
 
-**Synchronization service**
+### Synchronization service
 
 See: 
 https://github.com/SeaDataCloud/Documentation/wiki/syncer/
