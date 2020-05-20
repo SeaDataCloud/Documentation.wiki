@@ -1,6 +1,8 @@
-Synchronization service
 
-# To be installed on the "master server" (where NextCloud runs)
+
+# Install synchronization service
+
+**To be installed on the "master server" (where NextCloud runs)**
 
 The synchronization service copies the data from NextCloud to the processing machines and back, using unison. If this machine also runs processing services (not just dashboard and nextcloud), the synchronization has to be done with a local directory too. In that case follow the steps for local sync in addition to the rest.
 
@@ -10,12 +12,40 @@ On the local machine (where syncer runs, where NextCloud runs...):
 
 * Create a HOME directory for this service: `mkdir syncerhome && cd syncerhome`
 * Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it, and the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
+
+```
+# Again, we assume the services run in /root, but this can be different
+mkdir /root/syncer
+cd /root/syncer
+wget docker-compose.yml # from 
+```
+
 * Create a directory in syncerhome `.unison` to contain the unison archive files: `mkdir .unison && chown 1000:100 .unison` (note: In Athens currently run as `33:33`)
-* WIP Create user 1000 and group 100: `sudo groupadd -g 100 vre` and `sudo useradd -u 1000 -m vre -g vre` (or: `sudo useradd -u 1000 -m vre -g 100`). (WIP Possibly set a password for user vre to enable `ssh-keycopy`)
-* Create OpenSSH key pair to be used to log into the remote nodes: `ssh-keygen -t rsa -b 2048 -f vre-sync-key`
+
+```
+mkdir /root/syncer/.unison
+chown 33:33 /root/syncer/.unison
+```
+
+* Create OpenSSH key pair to be used to log into the remote nodes.
 * Make sure the private key has only permissions by the user themselves (`0400` or `0600`), otherwise SSH will complain --> seems to be ok by default.
-* Copy the public key to the remote nodes: `ssh-copy-id -i ./vre-rsync-key vre@<remotehost>`
-* Check that you can ssh-login to those nodes by using that key: `ssh -i /path/to/vre-ssh-key vre@the-service-node`. The service node operators should tell you the username which you should use to login (probably `vre`). 
+* Copy the public key to the remote nodes.
+* Check that you can ssh-login to those nodes by using that key. (The service node operators should tell you the username which you should use to login, probably `vre`). 
+
+```
+ssh-keygen -t rsa -b 2048 -f vre-sync-key
+ssh-copy-id -i ./vre-rsync-key vre@<remotehost>
+
+# to test:
+#ssh -i /path/to/vre-ssh-key vre@the-service-node
+```
+
+Future: To Be Run As 1000!
+
+* WIP Create user 1000 and group 100: `sudo groupadd -g 100 vre` and `sudo useradd -u 1000 -m vre -g vre` (or: `sudo useradd -u 1000 -m vre -g 100`). (WIP Possibly set a password for user vre to enable `ssh-keycopy`)
+
+
+
 
 * Adapt the _remotehosts.json_ file to contain each service node that needs to receive user data:
 
