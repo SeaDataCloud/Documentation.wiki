@@ -28,18 +28,8 @@ yum install wget
 
 ### Preparation
 
-
-Please read this page for some common stuff:
-
-https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
-
-
-* Login to the SeaDataCloud Docker Registry (for the credentials, ask Themis/Merret/Sebastian)
-
-See here: 
-https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
-
-
+* Please read this page for some common stuff: https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
+* Login to the SeaDataCloud Docker Registry (for the credentials, ask Themis/Merret/Sebastian), also see on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
 * Create the docker-network that all services will share:
 
 ```
