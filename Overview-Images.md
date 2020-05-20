@@ -7,9 +7,9 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 **Deployment status**
 
-* Newest image: `registry-sdc.argo.grnet.gr/vre_dashboard:20191106-1`
-* orca: `registry-sdc.argo.grnet.gr/vre_dashboard:20191011-1` (since 2019-10-23, when docker had crashed and I had to update everything)
+* Newest image: `registry-sdc.argo.grnet.gr/vre_dashboard:20200429-3`
 * GRNET
+* sdc-test: `registry-sdc.argo.grnet.gr/vre_dashboard:20200429-3`
 
 **Deployment history**
 
@@ -34,13 +34,15 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 **Deployment status**
 
-* Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191106-1`
-* Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1`
-* orca: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1` (since 2019-10-23, when docker had crashed and I had to update everything)
-* GRNET: ???
+* Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20200426-1`
+* GRNET: sdc-test: `registry-sdc.argo.grnet.gr/vre_nextcloud:20200426-1`
+
 
 **Deployment history**
 
+* Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191106-1`
+* Newest image: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1`
+* orca: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1` (since 2019-10-23, when docker had crashed and I had to update everything)
 * orca: `registry-sdc.argo.grnet.gr/vre_nextcloud:20191010-1` (since 2019-10-23, when docker had crashed and I had to update everything)
 * orca: No service for two days, because of a bug in docker (https://github.com/docker/for-linux/issues/643)
 * orca: `registry-sdc.argo.grnet.gr/vre_workspace:20191009-1` (from unknown to 2019-10-21)
@@ -49,18 +51,22 @@ Also note down which ones are compatible... Especially, which ones operate on th
 
 ## Fileselector
 
-* Newest image: `registry-sdc.argo.grnet.gr/fileselector:20191206-1`: Added `forceScheme('https')`in Laravel. Now fileselector can run behing SSL proxy. ou need to set the env variable `FORCE_SCHEME: 'https'` for this. 
-* `registry-sdc.argo.grnet.gr/vre_fileselector:20191106-1`
+**Deployment status**
+
+* Newest image: `registry-sdc.argo.grnet.gr/vre_fileselector:20200424-4`
+* GRNET: sdc-test: `registry-sdc.argo.grnet.gr/vre_fileselector:20200424-4`
 
 **Deployment history**
+Newest image: `registry-sdc.argo.grnet.gr/fileselector:20191206-1`: Added `forceScheme('https')`in Laravel. Now fileselector can run behing SSL proxy. ou need to set the env variable `FORCE_SCHEME: 'https'` for this. 
 
 ## ODV
 
 **Deployment status **
 
-* Newest image: `registry-sdc.argo.grnet.gr/vre_odv:20191011-1`
-* orca: `registry-sdc.argo.grnet.gr/vre_odv:20191011-1` (since 2019-10-23, when docker had crashed and I had to update everything)
-* GRNET: `registry-sdc.argo.grnet.gr/vre_odv:20191010-1` (since 20191017)
+**Deployment status**
+* Newest image: `registry-sdc.argo.grnet.gr/vre_webodv:20200429-1`
+* GRNET: sdc-test: `registry-sdc.argo.grnet.gr/vre_webodv:20200429-1`
+* DKRZ: orca: `registry-sdc.argo.grnet.gr/vre_odv:20191011-1` (since 2019-10-23, when docker had crashed and I had to update everything)
 * STFC: `registry-sdc.argo.grnet.gr/webodv_qc_v2:20190925-1` (I assume, as it is on the compose on the wiki! This image was used ince the beginning)
 
 **Deployment history**
