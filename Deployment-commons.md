@@ -1,5 +1,19 @@
 These things are useful for deployment, for both master node and service nodes.
 
+## Install docker and docker-compose
+
+```
+yum install docker
+```
+
+```
+# Note: This below is not the most recent version of docker-compose, please make sure to install up to date
+sudo curl -L "https://github.com/docker/compose/releases/download/1.24.0/docker-compose-$(uname -s)-$(uname -m)" -o  /usr/local/bin/docker-compose
+sudo chmod +x /usr/local/bin/docker-compose
+sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+docker-compose --version 
+```
+
 ## Running docker-compose stacks
 
 A good way to run a stack is:
