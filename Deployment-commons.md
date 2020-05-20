@@ -87,6 +87,7 @@ mkdir /root/cert
 mkdir /root/HEALTH
 ```
 
-## Installing docker
-
 ## Installing unison
+
+* Only on service nodes where data has to be synchronized to, i.e. nodes that cannot access the NextCloud data or directly or via NFS.
+[TODO]
