@@ -53,6 +53,7 @@ mkdir /opt/vre/dashboard # in Oxford
 cd /opt/vre/dashboard    # in Oxford
 #mkdir /root/vrehome # in Athens
 #cd /root/vrehome    # in Athens
+
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
 ```
 
@@ -78,11 +79,13 @@ You can choose the location where mysql will store the data. You can store it in
 # create dir for data:
 mkdir /opt/dashboard/mysql_data   # or wherever you have space
 #mkdir /root/vrehome/mysql_data   # in Athens
+
 # + change permissions ???
 
 # create dir for dumps:
 mkdir /opt/dashboard/mysql_backups                   # or wherever you have space
 #mkdir /root/vrehome/mysql_backups/dashboard_mysql   # in Athens
+
 # + add backup mechanism for the sql dumps directory
 ```
 
@@ -92,12 +95,13 @@ The docker-compose and some other resouces:
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
-mkdir /opt/vre/dashboard/mysql_resources
-cd  /opt/vre/dashboard/mysql_resources
-# in Athens:
-#mkdir /root/vrehome/mysql_resources
-#cd  /root/vrehome/mysql_resources
+mkdir /opt/vre/dashboard/mysql_resources # at STFC
+cd  /opt/vre/dashboard/mysql_resources   # at STFC
+#mkdir /root/vrehome/mysql_resources     # at GRNET
+#cd  /root/vrehome/mysql_resources       # at GRNET
+
 wget <docker-entrypoint-initdb.d>
+
 # permissions?
 ```
 
@@ -135,13 +139,11 @@ You can choose the location where NextCloud will store the users' data. You can 
 
 ```
 # for user data
-mkdir /opt/vre/dashboard/nextcloud_data   # or wherever you have space
 #mkdir /opt/vre/dashboard/nextcloud_data  # in Oxford
 #mkdir /nfs-export                        # in Athens
 chown 33:33 /opt/vre/dashboard/nextcloud_data
 
 # for settings:
-mkdir /opt/vre/dashboard/nextcloud_settings
 #mkdir /opt/vre/dashboard/nextcloud_settings # in Oxford
 #mkdir /root/vrehome/nextcloud               # in Athens
 # permissions?
