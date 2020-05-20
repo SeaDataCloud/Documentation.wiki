@@ -65,34 +65,38 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 
 ### Dashboard user database (mysql)
 
-The dashboard uses mysql for the user database. It is included in the docker-compose.
+The dashboard uses mysql for the user database. It is included in the docker-compose, so you do not need to install it.
 
-The actual data will be located here:
+You can choose the location where mysql will store the data. You can create it in the /root/vrehome, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem. The same goes for the backup directory.
 
-* Create a directory that will be used by mysql and will contain all the user data, called `mysql_data`.
-* Make sure this directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
+* Create a directory that will be used by mysql to store the data, called `mysql_data`.
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
+* Create, somewhere on your system, a backup directory, for mysql dumps (which will be created by the mysql-dumper service in the docker-compose).
+* Make sure this backup directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 
 ```
 mkdir /wherever/is/convenient/mysql_data
+# in Athens: /root/vrehome/mysql_data/
+
 # change permissions ???
-# add backup mechanism
+
+mkdir /path/to/backup/location/mysql-backup
+# in Athens: /root/vrehome/mysql_backups/dashboard_mysql
+
+# add backup mechanism for the sql dumps directory
 ```
 
 The docker-compose and some other resouces:
 
-* Create a directory in `vrehome` called `vrehome/mysql_resources`.
+* Create a directory in `vrehome` called `mysql_resources`.
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
-* Create, somewhere on your system, a directory for mysql dumps (which will be created by the mysql-dumper service in the docker-compose).
 
 ```
 mkdir /root/vrehome/mysql_resources
 cd /root/vrehome/mysql_resources
 wget <docker-entrypoint-initdb.d> # permissions?
-cd ..
-
-mkdir /path/to/backup/location/mysql
 ```
+
 
 Change in the "mysql" and "dumper" section of docker-compose.yml:
 
