@@ -1,4 +1,4 @@
-Last changed: Merret and Themis, 2019-11-26
+Last changed: Merret, 2020-05-20
 
 This is for the site that runs the VRE core services: Dashboard and NextCloud. To make it easier, we'll use the example name *manatee* (the **m**aster node), and *manatee.org* as its FQDM.
 
@@ -9,19 +9,17 @@ Example names for service nodes will be any marine animal with **s** (for **s**e
 ## Prerequisites:
 
 * VM or server running Linux (the steps below are run on Linux Debian 7)
+* Hardware specs: [TODO]
+* https certificate (not self-signed)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
-
-
-
-* Other services to install 
+* Other services to install: wget, git [TODO: What for? Still needed?]
 
 ```
 yum install git
 yum install wget
 ```
-* Hardware specs: [TODO]
-* https certificate (not self-signed)
-* Firewall: Ports 80, 443. Currently also 8000 for the Nextcloud, but this will be proxied in one of the next releases.
+
+* Firewall: Ports 80, 443. Currently also 8000/8001 for the Nextcloud, but this will be proxied in one of the next releases.
 * The hostname vre.seadatanet.org should point to this (DNS alias? Redirect?)
 * uids: The services run in containers as users 33 and 1000. If this is not convenient, you might think about mapping them (see https://docs.docker.com/engine/security/userns-remap/)
 
