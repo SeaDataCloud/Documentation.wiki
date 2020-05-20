@@ -1,33 +1,48 @@
-
-
 # Install synchronization service
-
-**To be installed on the "master server" (where NextCloud runs)**
 
 The synchronization service copies the data from NextCloud to the processing machines and back, using unison. If this machine also runs processing services (not just dashboard and nextcloud), the synchronization has to be done with a local directory too. In that case follow the steps for local sync in addition to the rest.
 
 The remote nodes are all machines on which processing services are run. (TODO: If some sites have several processing nodes which share one file system, possible only one of these should be used for syncing - but this has to be tested with Sebastian, as I am not sure how the dashboard figures out where to sync to, right now).
 
-On the local machine (where syncer runs, where NextCloud runs...):
 
-* Create a HOME directory for this service: `mkdir syncerhome && cd syncerhome`
-* Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it, and the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
+## Steps on "master server"
+
+**This part is to be installed on the "master server" (where NextCloud runs).** Another section below has to be installed on the remote server(s).
+
+### Home directory for syncer service
+
+We assume that you deploy the services in `/opt`. In Athens, we use `/root`.
+
+* Create a home directory for this service.
+* Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it
+* Add the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
 
 ```
-# Again, we assume the services run in /root, but this can be different
-mkdir /root/syncer
-cd /root/syncer
-wget docker-compose.yml # from 
+# We assume the services run in /opt
+mkdir /opt/syncer    # Athens: /root/syncerhome
+
+cd /opt/syncer 
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/docker-compose.yml
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/remotehosts.json
 ```
 
-* Create a directory in syncerhome `.unison` to contain the unison archive files: `mkdir .unison && chown 1000:100 .unison` (note: In Athens currently run as `33:33`)
+### Unison directory
+
+This will contain the unison archive files, as they need to be persisted and should not be gone if a container has to be recreated.
+
+* Create a directory `.unison`.
+* Chown it. 
 
 ```
 mkdir /root/syncer/.unison
 chown 33:33 /root/syncer/.unison
 ```
 
-* Create OpenSSH key pair to be used to log into the remote nodes.
+### SSH key for Unison
+
+Unison needs to login to the remote servers via SSH to copy files to/from there.
+
+* Create OpenSSH key pair (to be used by unison to log via SSH into the remote nodes).
 * Make sure the private key has only permissions by the user themselves (`0400` or `0600`), otherwise SSH will complain --> seems to be ok by default.
 * Copy the public key to the remote nodes.
 * Check that you can ssh-login to those nodes by using that key. (The service node operators should tell you the username which you should use to login, probably `vre`). 
@@ -38,23 +53,32 @@ ssh-copy-id -i ./vre-rsync-key vre@<remotehost>
 
 # to test:
 #ssh -i /path/to/vre-ssh-key vre@the-service-node
+#exit
 ```
 
-Future: To Be Run As 1000!
+### Future: All To Be Run As 1000! (ignore for now)
 
-* WIP Create user 1000 and group 100: `sudo groupadd -g 100 vre` and `sudo useradd -u 1000 -m vre -g vre` (or: `sudo useradd -u 1000 -m vre -g 100`). (WIP Possibly set a password for user vre to enable `ssh-keycopy`)
+* NOT YET Create user 1000 and group 100.
+* NOT YET WIP Possibly set a password for user vre (to enable `ssh-keycopy`)
 
+```
+# NOT YET
+#sudo groupadd -g 100 vre
+#sudo useradd -u 1000 -m vre -g vre
+## or: sudo useradd -u 1000 -m vre -g 100
+#chown 1000:100 /root/syncer/.unison
+```
 
+### Configure syncer
 
+Adapt the `remotehosts.json` file to contain each service node that needs to receive user data:
 
-* Adapt the _remotehosts.json_ file to contain each service node that needs to receive user data:
+* `<remoteserver>`: This is the host name, not the FQDN (e.g. "seahorse"). This will be used 
+* domain: This is the rest of the FQDN (e.g. "argo.grnet.gr")
+* user: The name of the user that runs the services on the remote server to which you want to sync (might be `vre`, but ask the admin of the remote server).
+* dir: Directory where synced data should be stored to on the remote server.
 
-  * `<remoteserver>`: This is the host name, not the FQDN (e.g. "seahorse"). This will be used 
-  * domain: This is the rest of the FQDN (e.g. "argo.grnet.gr")
-  * user: The name of the user that runs the services on the remote server to which you want to sync (might be `vre`, but ask the admin of the remote server).
-  * dir: Directory where synced data should be stored to on the remote server.
-
-Changes to docker-compose:
+Changes to `docker-compose.yml`:
 
 * Bind-mount the nextcloud data to `/srv/syncer/source/`, by adapting the path "/path/to/nextcloud_data" so it matches the path to the NextCloud data on your machine.
 * Bind mount `.unison` to `/var/www/.uninson`
@@ -73,14 +97,17 @@ In case local sync is used:
 
 
 
+## Steps on "remote server(s)"
 
+**This part is to be installed on the "remote server"** (where the services run, and do not have access to the NextCloud data directly or via NFS). It is needed by (almost) all services, esp. ODV and DIVA (others will follow).
 
-# To be installed on the "remote server"
+The syncer will run as a linux user that will run the synchronisation. Ideally, use uid 1000, as Jupyter Notebooks and many other existing docker images run as uid 1000 by default. (If you do not use user 1000, you'll need some additional settings in the DIVA setup, described below).  We suggest the name `vre`.
 
+### Unison linux user
 
-**Needed by (almost) all services, esp. ODV and DIVA (others will follow)**
-
-* Create a linux user that will run the synchronisation. Ideally, use uid 1000, as Jupyter Notebooks and many other existing docker images run as uid 1000 by default. (If you do not use user 1000, you'll need some additional settings in the DIVA setup, described below).  We suggest the name `vre`.
+* Create a linux user
+* Allow this user to login via SSH (in `access.conf`)
+* Probably need to open port 22 for this.
 
 ```
 # Suggestion (TODO: TO BE TESTED):
@@ -96,6 +123,11 @@ vi /etc/security/access.conf
 
 What to change in `/etc/security/access.conf`:  Add the line `+ : vre : ALL` **before (!!!)** this line: `- : ALL : ALL`
 
+* Notify the operator of the master node (running the dashboard), which username they should be using, and make sure their public key is allowed to login to the machine as that user (add the public key of the master node for login as this user)
+* Ask the operator of the master node to test whether they can log in via ssh as this user from the master node (i.e. ssh port is open for the master node).
+
+### Install unison
+
 * **Install unison version 2.40 (!)** (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
 * Create a directory on the (shared) file system (readable+writable by this user) where the synchronizations will be written to. We will refer to this directory as the local `SYNC_TARGET`
 ```
@@ -107,8 +139,7 @@ mkdir "/srv/seadata/vre/sync"
 # TODO: Any chowning, chmoding needed?
 ```
 
-* Notify the operator of the master node (running the dashboard), which username they should be using, and make sure their public key is allowed to login to the machine as that user (add the public key of the master node for login as this user)
-* Ask the operator of the master node to test whether they can log in via ssh as this user from the master node (i.e. ssh port is open for the master node) via `ssh -i /path/to/ssh-key/on/master-node vre@the-service-node`
+
 
 
 
