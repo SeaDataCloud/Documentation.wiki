@@ -61,7 +61,17 @@ docker push registry-sdc.argo.grnet.gr/myimage:20191231
 
 ## SSL directory
 
+```
+# currently on Athens version:
+mkdir /root/cert
+```
+
 ## Healthcheck directories
+
+```
+# currently on Athens version:
+mkdir /root/HEALTH
+```
 
 ## Installing docker
 
