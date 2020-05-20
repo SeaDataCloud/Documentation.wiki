@@ -60,7 +60,7 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 The dashboard uses mysql for the user database. It is included in the docker-compose.
 
 * Create a directory that will be used by mysql and will contain all the user data, called `mysql_data`.
-* Make sure this directory is properly backed up!!!
+* Make sure this directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
 * Create a directory in `vrehome` called `vrehome/mysql_resources`.
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
