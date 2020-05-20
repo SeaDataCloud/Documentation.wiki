@@ -86,9 +86,9 @@ mkdir /path/to/backup/location/mysql
 
 Change in the "mysql" and "dumper" section of docker-compose.yml:
 
-* Mount the `mysql_data` directory as read-write to `/var/lib/mysql/` (in mysql db service)
+* Mount the `mysql_data` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
 * Change mysql variables (`MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) in both services (ask Sebastian or Merret for values)
-* Mount your back directory to `/srv/mysql/backup` (in dumper service)
+* Mount your backup directory to `/srv/mysql/backup` (in dumper service)
 * You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
 ### Dashboard itself
