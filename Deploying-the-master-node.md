@@ -8,7 +8,7 @@ This is for the site that runs the VRE core services: Dashboard and NextCloud. T
 
 * VM or server running Linux (the steps below are run on Linux Debian 7)
 * Hardware specs: [TODO]
-* A volume (size: some GB [TODO]) exposed as NFS for other services to mount.
+* A volume (size: some GB [TODO]) exposed as NFS for other services to mount. See this wiki page: https://github.com/SeaDataCloud/Documentation/wiki/Deploying-NFS-Share-at-a-node
 * https certificate (not self-signed)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
 * Other services to install: wget, git [TODO: What is git for? Still needed?]
