@@ -11,14 +11,7 @@ Example names for service nodes will be any marine animal with **s** (for **s**e
 * VM or server running Linux (the steps below are run on Linux Debian 7)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
 
-```
-yum install docker
-# Note: This below is not the most recent version of docker-compose, please make sure to install up to date
-sudo curl -L "https://github.com/docker/compose/releases/download/1.24.0/docker-compose-$(uname -s)-$(uname -m)" -o  /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
-docker-compose --version 
-```
+
 
 * Other services to install 
 
