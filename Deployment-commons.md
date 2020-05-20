@@ -1,5 +1,13 @@
 These things are useful for deployment, for both master node and service nodes.
 
+## Directory organisation
+
+Each service will have its home directory, where its docker-compose.yml lies, and optionally more resources. In Athens, these are placed in `/root/<servicename>/`, in STFC in `/opt/vre/<servicename>/`.
+
+Directories that will contain large amounts of data might be in there too, or they might be placed in other locations of the file system, if another disk partition has more space.
+
+Directories that are being used by many services, such as the directories for SSL certs and health check files, could be placed in the same parent directory as the service homes, e.g. `/root/HEALTH/` or `/opt/vre/HEALTH/`.
+
 ## Install docker and docker-compose
 
 ```
