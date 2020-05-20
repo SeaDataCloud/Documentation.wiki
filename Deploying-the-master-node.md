@@ -67,18 +67,27 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 
 The dashboard uses mysql for the user database. It is included in the docker-compose.
 
+The actual data will be located here:
+
 * Create a directory that will be used by mysql and will contain all the user data, called `mysql_data`.
 * Make sure this directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
+
+```
+mkdir /wherever/is/convenient/mysql_data
+# change permissions ???
+# add backup mechanism
+```
+
+The docker-compose and some other resouces:
+
 * Create a directory in `vrehome` called `vrehome/mysql_resources`.
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 * Create, somewhere on your system, a directory for mysql dumps (which will be created by the mysql-dumper service in the docker-compose).
 
 ```
-cd ...../vrehome
-mkdir mysql_data
-mkdir mysql_resources
-cd mysql_resources
+mkdir /root/vrehome/mysql_resources
+cd /root/vrehome/mysql_resources
 wget <docker-entrypoint-initdb.d> # permissions?
 cd ..
 
@@ -87,16 +96,16 @@ mkdir /path/to/backup/location/mysql
 
 Change in the "mysql" and "dumper" section of docker-compose.yml:
 
-* Mount the `mysql_data` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
+* Bind-mount the `mysql_data` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
+* Bind-mount your backup directory to `/srv/mysql/backup` (in dumper service) (as read-write)
 * Change mysql variables (`MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) in both services (ask Sebastian or Merret for values)
-* Mount your backup directory to `/srv/mysql/backup` (in dumper service)
 * You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
 ### Dashboard itself
 
 Changes in the "dashboard" section of docker-compose.yml:
 
-* Bind-mount ssh keys into the dashboard container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
+* Bind-mount the ssh keys into the dashboard container in docker-compose.yml
 * (Any permission change needed for the SSL certs???)
 * Adapt env variable `UNITY_REDIRECT=manatee.org/vre_login/callback`
 * Adapt the env variable `FORCE_ROOT_URL=manatee.org`
@@ -132,7 +141,7 @@ Future: There will be just one proxy
 * Download the nginx config files "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf) and "nginx_workspace.conf"   (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf)
 
 ```
-cd ..../vrehome
+cd /root/vrehome
 wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf
 wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf
 
@@ -140,7 +149,7 @@ wget https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_worksp
 
 Changes in docker-compose.yml:
 
-* Bind-mount ssh keys into the proxy containers in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
+* Bind-mount ssh keys into the proxy containers in docker-compose.yml.
 
 
 ### Synchronization service
