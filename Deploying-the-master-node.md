@@ -38,20 +38,28 @@ yum install wget
 docker network create vre
 ```
 
+
+## Deployment
+
 ### Home directory for Dashboard and NextCloud
 
 Dashboard and NextCloud will run in a common docker-compose.yml, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
 * Create a directory to run the services, called `vrehome`
 * Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
-* Healthcheck for nginx: See on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
 
 ```
-cd ...where...your..services...run
+cd ...where...your..services...run # in Athens, this is just /root
 mkdir vrehome
 cd vrehome
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
 ```
+
+
+### Health checks
+
+* Healthcheck for nginx: See on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
+* More healthchecks: [TODO]
 
 
 ### Dashboard user database (mysql)
