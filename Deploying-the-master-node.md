@@ -72,13 +72,13 @@ You can choose the location where mysql will store the data. You can create it i
 
 * Create a directory that will be used by mysql to store the data, called `mysql_data`.
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
-* Create, somewhere on your system, a backup directory, for mysql dumps (which will be created by the mysql-dumper service in the docker-compose).
+* Create, somewhere on your system, a backup directory called `mysql_backups`. (This is where the _mysql-dumper_ service, which is also in the docker-compose file, will store its SQL dumps.
 * Make sure this backup directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 
 ```
 # create dir for data:
 MYSQLDIR="/wherever/is/convenient/mysql_data"
-MYSQLDIR="/root/vrehome/mysql_data/"        # in Athens
+MYSQLDIR="/root/vrehome/mysql_data/"  # in Athens
 mkdir $MYSQLDIR
 # + change permissions ???
 
@@ -128,7 +128,7 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 * Make a directory where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
 * This directory should be exposed for services running in the same data centre, but on different VMs, so e.g. as NFS, or on some shared filesystem, or whatever. In Athens, it is an NFS server!
-* Deploy backup routine for this dir (e.g. cronjob with rsync) --> KOSTAS
+* Make sure this directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 * Also, create a directory for other NextCloud things, in the `HOMEDIR`.
 
 ```
@@ -140,6 +140,7 @@ chown 33:33 $NEXTCLOUDDIR
 
 # other:
 mkdir $HOMEDIR/nextcloud
+# permissions?
 ```
 
 Changes in the "workspace" section of docker-compose.yml:
