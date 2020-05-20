@@ -8,7 +8,7 @@ This is for the site that runs the VRE core services: Dashboard and NextCloud. T
 
 * VM or server running Linux (the steps below are run on Linux Debian 7)
 * Hardware specs: [TODO]
-* A volume (size: [TODO]) exposed as NFS for other services to mount.
+* A volume (size: some GB [TODO]) exposed as NFS for other services to mount.
 * https certificate (not self-signed)
 * docker and docker-compose installed (docker-compose)[https://docs.docker.com/compose/install/]
 * Other services to install: wget, git [TODO: What is git for? Still needed?]
@@ -128,9 +128,11 @@ Changes in the "dashboard" section of docker-compose.yml:
 * Register the client as an OAuth client: Sebastian does this, please ask him!
 
 
-### NextCloud
+### NextCloud and NFS
 
 You can choose the location where NextCloud will store the users' data. You can store it in the /opt/vre/dashboard/nextcloud_data/, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem.
+
+The directory has to be **exposed as NFS** or a similar way of letting other VMs in this data centre access the data.
 
 * Make a directory `nextcloud_data` where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
 * This directory should be exposed for services running in the same data centre, but on different VMs, i.e. as NFS  (or on some shared filesystem, or whatever. In Athens, it is an NFS server!)
