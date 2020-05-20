@@ -11,17 +11,18 @@ The remote nodes are all machines on which processing services are run. (TODO: I
 
 ### Home directory for syncer service
 
-We assume that you deploy the services in `/opt`. In Athens, we use `/root`.
+We assume that you deploy the services in `/opt/vre`. In Athens, we use `/root`.
 
-* Create a home directory for this service.
+* Create a home directory for this service, called `syncer` (in Athens, we use `syncerhome`).
 * Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it
 * Add the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
 
 ```
 # We assume the services run in /opt
-mkdir /opt/syncer    # Athens: /root/syncerhome
+mkdir /opt/vre/syncer
+#mkdir /root/syncerhome # at GRNET
 
-cd /opt/syncer 
+cd /opt/vre/syncer 
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/docker-compose.yml
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/remotehosts.json
 ```
@@ -34,8 +35,10 @@ This will contain the unison archive files, as they need to be persisted and sho
 * Chown it. 
 
 ```
-mkdir /root/syncer/.unison
-chown 33:33 /root/syncer/.unison
+#mkdir /root/syncer/.unison         # at GRNET
+#chown 33:33 /root/syncer/.unison   # at GRNET
+mkdir /opt/vre/syncer/.unison       # at STFC
+chown 33:33 /opt/vre/syncer/.unison # at STFC
 ```
 
 ### SSH key for Unison
@@ -48,11 +51,13 @@ Unison needs to login to the remote servers via SSH to copy files to/from there.
 * Check that you can ssh-login to those nodes by using that key. (The service node operators should tell you the username which you should use to login, probably `vre`). 
 
 ```
+cd /opt/vre/syncer/    # at STFC
+# cd /root/syncerhome/ # at GRNET
 ssh-keygen -t rsa -b 2048 -f vre-sync-key
 ssh-copy-id -i ./vre-rsync-key vre@<remotehost>
 
 # to test:
-#ssh -i /path/to/vre-ssh-key vre@the-service-node
+#ssh -i ./vre-ssh-key vre@the-service-node
 #exit
 ```
 
@@ -73,28 +78,21 @@ ssh-copy-id -i ./vre-rsync-key vre@<remotehost>
 
 Adapt the `remotehosts.json` file to contain each service node that needs to receive user data:
 
-* `<remoteserver>`: This is the host name, not the FQDN (e.g. "seahorse"). This will be used 
-* domain: This is the rest of the FQDN (e.g. "argo.grnet.gr")
-* user: The name of the user that runs the services on the remote server to which you want to sync (might be `vre`, but ask the admin of the remote server).
+* servername: This is the name of the server where the data is bein synced to. This can be any string, e.g. to designate a server that has just an IP.
+* site: This is the site where the server runs. This can be any string, but will be part of the URL to be called [TODO CHECK]
+* url: This is the FQDN (e.g. "jellyfish.argo.grnet.gr")
+* user: The name of the user that runs the services on the remote server to which you want to sync (should be `vre`, but ask the admin of the remote server).
 * dir: Directory where synced data should be stored to on the remote server.
 
 Changes to `docker-compose.yml`:
 
-* Bind-mount the nextcloud data to `/srv/syncer/source/`, by adapting the path "/path/to/nextcloud_data" so it matches the path to the NextCloud data on your machine.
-* Bind mount `.unison` to `/var/www/.uninson`
-* Bind-mount ssh keys into the container in docker-compose.yml, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: "/path/to/ssl/certs/cert_and_chain.crt" and "/path/to/ssl/private/priv.key".
-* Bind-mount the ssh private key (with which you can ssh-login to the service machines) to "/srv/syncer/KEYS/privkey", by adapting the path "./KEYS/vre-rsync-key" so it points to your private key on your system.
+* Bind-mount the nextcloud user data (probably `/opt/vre/dashboard/nextcloud_data`) to `/srv/syncer/source/`.
+* Bind mount `/opt/vre/syncer/.unison` to `/var/www/.uninson`
+* Bind-mount SSL keys into the container.
+* Bind-mount the SSH private key (with which you can ssh-login to the service machines, probably `/opt/vre/syncer/vre-rsync-key`) to `/srv/syncer/KEYS/privkey`.
 * Adapt the env variable `HOST=manatee` to point to your own host (so that the service knows when to do a local sync)
 * Adapt the env variable `LOCAL_URL_FOR_FORM`: No longer needed, this was for testing using an actual form...
 * Adapt the env variable `WHITELIST_SERVERS`: Add all the server to which data must be synced, as comma-separated list without spaces.
-
-In case local sync is used:
-
-* Create a directory that serves as local sync target: The data will be copied here, used by the processing services here (i.e. read and written by DIVA, ODV, whatever runs on the machine).
-* In the docker-compose, bind-mount the local synchronization target directory to `/srv/syncer/localtarget/` by adapting "/path/to/localsync/nextcloud_data/" so it points to your local sync target folder.
-* The `HOST` variable in the docker-compose is important, so that the service knows when a sync is a local sync, so that it does not try connecting via SSH!
-* Installing unison or rsync is _NOT_ needed, as the sync happens entirely inside the container.
-
 
 
 ## Steps on "remote server(s)"
@@ -106,8 +104,8 @@ The syncer will run as a linux user that will run the synchronisation. Ideally, 
 ### Unison linux user
 
 * Create a linux user
-* Allow this user to login via SSH (in `access.conf`)
-* Probably need to open port 22 for this.
+* Allow this user to login via SSH on this host.
+* Probably need to open port 22, too.
 
 ```
 # Suggestion (TODO: TO BE TESTED):
@@ -130,9 +128,8 @@ What to change in `/etc/security/access.conf`:  Add the line `+ : vre : ALL` **b
 
 * **Install unison version 2.40 (!)** (must be 2.40 to match the CentOS machines - if we have different versions, the sync will not work. If anyone volunteers to build a fresher version for CentOS 7, you're welcome!)
 * Create a directory on the (shared) file system (readable+writable by this user) where the synchronizations will be written to. We will refer to this directory as the local `SYNC_TARGET`
+
 ```
-# suggested directory:
-SYNC_TARGET="/srv/seadata/vre/sync"
 mkdir "/srv/seadata/vre/sync"
 # TODO: Maybe /var/seadata/vre might be better?
 # TODO: If a mounted NFS is used, this will be /mnt/something?
