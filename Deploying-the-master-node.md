@@ -76,33 +76,36 @@ You can choose the location where mysql will store the data. You can create it i
 * Make sure this backup directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
 
 ```
-mkdir /wherever/is/convenient/mysql_data
-# in Athens: /root/vrehome/mysql_data/
+# create dir for data:
+MYSQLDIR="/wherever/is/convenient/mysql_data"
+MYSQLDIR="/root/vrehome/mysql_data/"        # in Athens
+mkdir $MYSQLDIR
+# + change permissions ???
 
-# change permissions ???
-
-mkdir /path/to/backup/location/mysql-backup
-# in Athens: /root/vrehome/mysql_backups/dashboard_mysql
-
-# add backup mechanism for the sql dumps directory
+# create dir for dumps:
+SQLDUMPDIR="/path/to/backup/location/mysql_backups"
+SQLDUMPDIR="/root/vrehome/mysql_backups/dashboard_mysql"  # in Athens
+mkdir $SQLDUMPDIR
+# + add backup mechanism for the sql dumps directory
 ```
 
 The docker-compose and some other resouces:
 
-* Create a directory in `vrehome` called `mysql_resources`.
-* Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: scp from server, `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
+* Create a directory in `dashboard` called `mysql_resources`.
+* Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
-mkdir /root/vrehome/mysql_resources
-cd /root/vrehome/mysql_resources
-wget <docker-entrypoint-initdb.d> # permissions?
+mkdir $HOMEDIR/mysql_resources
+cd $HOMEDIR/mysql_resources
+wget <docker-entrypoint-initdb.d>
+# permissions?
 ```
 
 
 Change in the "mysql" and "dumper" section of docker-compose.yml:
 
-* Bind-mount the `mysql_data` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
-* Bind-mount your backup directory to `/srv/mysql/backup` (in dumper service) (as read-write)
+* Bind-mount the `MYSQLDIR` directory to `/var/lib/mysql/` (in mysql db service) (as read-write)
+* Bind-mount your backup directory `SQLDUMPDIR` to `/srv/mysql/backup` (in dumper service) (as read-write)
 * Change mysql variables (`MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) in both services (ask Sebastian or Merret for values)
 * You could adapt the backup frequency (by adding a cronjob schedule under `CRON_SCHEDULE`, and then adapting the maxiumum number of seconds that may occur between two backups via `MAX_SECONDS_SINCE_LAST`), but you can leave it at the default value, which is hourly backups. They are kept for a week so this risks to occupy a bit too much space.
 
@@ -123,20 +126,28 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 ### NextCloud
 
-* For NextCloud, make directory, readable+writeable by uid 33. This will be the directory where NextCloud stores all its persistent data. It will be mounted to the container.
-* Deploy backup routine for this dir (e.g. cronjob with rsync)
+* Make a directory where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
+* This directory should be exposed for services running in the same data centre, but on different VMs, so e.g. as NFS, or on some shared filesystem, or whatever. In Athens, it is an NFS server!
+* Deploy backup routine for this dir (e.g. cronjob with rsync) --> KOSTAS
+* Also, create a directory for other NextCloud things, in the `HOMEDIR`.
 
 ```
-mkdir /somewhere/nextcloud_all
-chown 33:33 /somewhere/nextcloud_all
+# for user data
+NEXTCLOUDDIR="/somewhere/nextcloud_all"
+NEXTCLOUDDIR="/nfs-export"  # in Athens
+mkdir $NEXTCLOUDDIR
+chown 33:33 $NEXTCLOUDDIR
 
+# other:
+mkdir $HOMEDIR/nextcloud
 ```
 
 Changes in the "workspace" section of docker-compose.yml:
 
 * Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
 * Set `overwritehost` to this server's FQDN
-* Add the data directory (`/somewhere/nextcloud_all`) to the volume mounts (mount to `/var/www/html:rw` - **not** to .../data !! That was earlier, and it was wrong and caused losing user's accounts upon reboot)
+* Bind-mount the data directory (`NEXTCLOUDDIR`) to `/var/www/html/data:rw`
+* Bind-mount the other directory (`./nextcloud`) to `/var/www/html:rw`
 
 
 ### Proxies
