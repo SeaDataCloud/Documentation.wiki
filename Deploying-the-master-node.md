@@ -49,9 +49,10 @@ Dashboard and NextCloud will run in a common docker-compose.yml, which must be a
 * Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
 
 ```
-cd ...where...your..services...run # in Athens, this is just /root
-mkdir vrehome
-cd vrehome
+cd /root # or wherever you are deploying your services!
+# We'll use /root here, as this is where services are deployed in Athens.
+mkdir /root/vrehome
+cd /root/vrehome
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
 ```
 
