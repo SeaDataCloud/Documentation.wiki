@@ -163,7 +163,13 @@ Changes in the "workspace" section of docker-compose.yml:
 
 Future: There will be just one proxy
 
-* Download the **3** nginx config files "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf), "nginx_workspace.conf"   (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf) and "nginx_workspace_http.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace_http.conf).
+Download the **3** nginx config files:
+
+1. "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf),
+2. "nginx_workspace.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf), and
+3. "nginx_workspace_http.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace_http.conf).
+
+Then adapt the hostname inside them! **TODO explain**
 
 ```
 cd /opt/vre/dashboard/ # in Oxford
@@ -171,7 +177,6 @@ cd /opt/vre/dashboard/ # in Oxford
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_dashboard.conf
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_workspace.conf
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_workspace_http.conf
-
 ```
 
 Changes in docker-compose.yml:
