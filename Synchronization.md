@@ -90,7 +90,6 @@ Changes to `docker-compose.yml`:
 * Bind mount `/opt/vre/syncer/.unison` to `/var/www/.uninson`
 * Bind-mount this server's SSL keys into the container. **[TODO]** Chain needed, or just the certificate? --> Krish is testing!
 * Bind-mount the SSH private key (with which you can ssh-login to the service machines, probably `/opt/vre/syncer/vre-rsync-key`) to `/srv/syncer/KEYS/privkey`.
-* Adapt the env variable `HOST=manatee` to point to your own host (so that the service knows when to do a local sync)
 * Adapt the env variable `LOCAL_URL_FOR_FORM`: No longer needed, this was for testing using an actual form...
 * Adapt the env variable `WHITELIST_SERVERS`: Add all the server to which data must be synced, as comma-separated list without spaces.
 
