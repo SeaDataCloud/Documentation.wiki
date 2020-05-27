@@ -42,8 +42,8 @@ docker-compose logs --tail=100 -f
 To easily do this all the time, you can add this to your `~/.bashrc`:
 
 ```
-alias dodownup="docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f"
-alias doup="docker-compose up -d && docker-compose logs --tail=100 -f"
+alias doco="docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f"
+alias dolo="docker-compose up -d && docker-compose logs --tail=100 -f"
 ```
 
 
