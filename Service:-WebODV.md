@@ -79,7 +79,7 @@ cp -R vre-config-master/services/odv/VRE_ODV_O_EXPLORER/* odv_o_explorer/
 ```
 ### Clean up
 ```
-rm -rf master
+rm -rf vre-config-master
 rm -f master.zip
 ```
 
@@ -89,3 +89,6 @@ Now, we configure each service module separately.
 `
 cd odv_p_extractor
 `
+Edit bind mounts for certificate and health folders.
+
+```
