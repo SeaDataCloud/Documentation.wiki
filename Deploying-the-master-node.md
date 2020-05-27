@@ -177,6 +177,12 @@ Changes in docker-compose.yml:
 
 * Bind-mount ssh keys into the proxy containers in docker-compose.yml.
 
+Now is the time to run it!!!
+
+```
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
 
 ### Synchronization service
 
