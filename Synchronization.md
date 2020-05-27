@@ -54,7 +54,7 @@ Unison needs to login to the remote servers via SSH to copy files to/from there.
 cd /opt/vre/syncer/    # at STFC
 # cd /root/syncerhome/ # at GRNET
 ssh-keygen -t rsa -b 2048 -f vre-sync-key
-ssh-copy-id -i ./vre-rsync-key vre@<remotehost>
+ssh-copy-id -i ./vre-sync-key vre@<remotehost>
 
 # to test:
 #ssh -i ./vre-ssh-key vre@the-service-node
