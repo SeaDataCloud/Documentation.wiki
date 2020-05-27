@@ -88,7 +88,7 @@ Changes to `docker-compose.yml`:
 
 * Bind-mount the nextcloud user data (probably `/opt/vre/dashboard/nextcloud_data`) to `/srv/syncer/source/`.
 * Bind mount `/opt/vre/syncer/.unison` to `/var/www/.uninson`
-* Bind-mount SSL keys into the container.
+* Bind-mount this server's SSL keys into the container. **[TODO]** Chain needed, or just the certificate? --> Krish is testing!
 * Bind-mount the SSH private key (with which you can ssh-login to the service machines, probably `/opt/vre/syncer/vre-rsync-key`) to `/srv/syncer/KEYS/privkey`.
 * Adapt the env variable `HOST=manatee` to point to your own host (so that the service knows when to do a local sync)
 * Adapt the env variable `LOCAL_URL_FOR_FORM`: No longer needed, this was for testing using an actual form...
