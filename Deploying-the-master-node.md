@@ -49,7 +49,17 @@ See https://github.com/SeaDataCloud/Documentation/wiki/Service:-Dashboard-and-Wo
 
 See https://github.com/SeaDataCloud/Documentation/wiki/Synchronization
 
+### ODV
 
+See where?
+
+### Log shipping
+
+See https://github.com/SeaDataCloud/Documentation/wiki/Log-Shipping
+
+### File selector
+
+See https://github.com/SeaDataCloud/Documentation/wiki/Service:-Fileselector
 
 
 
