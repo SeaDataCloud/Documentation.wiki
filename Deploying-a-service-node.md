@@ -276,7 +276,9 @@ If you can see the HTML content there, but not outside the container, it might b
 
 ### ERDDAP subsetting service (IFREMER)
 
-10 February 2020
+See: https://github.com/SeaDataCloud/Documentation/wiki/Service:-ERDDAP-Subsetting-Service
+
+10 February 2020 <-- Is this older or newer than the link above?
 
 ERDDAP runs as one container per user, spawned by JupyterHub.
 
@@ -321,19 +323,11 @@ docker-compose.yml:
 
 ### BioQC service (VLIZ)
 
-* TODO
+See: https://github.com/SeaDataCloud/Documentation/wiki/Service:-VLIZ-BioQC-Service
 
 ### Visualisation service (Deltares)
 
-```
-mkdir deltares
-cd deltares
-touch nginx-deltares.conf
-touch docker-compose.yml
-```
-
-* So far, their images are not pushed to the GRNET registry, so they have to be built manually
-
+See: https://github.com/SeaDataCloud/Documentation/wiki/Service:-Deltares-Visualisation-Service
 
 ## How to check if it was ok
 
