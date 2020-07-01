@@ -29,3 +29,6 @@ Changes in the jupyterhub_config.py:
 Did we succeed?
 
 * TEST RUN: Go to https://hour-host:80/ and try to login with username `johndoe` and the password you configured in `jupyterhub_config.py`. You should be able to login, and to view your created testfile.
+DIVA:
+* https://seahorse.org/ should show the JupyterHub login page. You should be able to login using a set of test credentials (you would have set the test credentials in jupyter-config.py)
+
