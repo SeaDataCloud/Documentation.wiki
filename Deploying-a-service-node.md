@@ -220,6 +220,16 @@ exit # to exit container's shell
 
 If you can see the HTML content there, but not outside the container, it might be some networking / DNS / iptables problems. They might not be related to the VRE services, but to your environment. They are very hard to debug from outside, so please try to find someone knowledgeable at your organisation. If you solve your problem, feel free to indicate in this wiki, so other deployers may profit!
 
+**How to check if it was ok**
+
+* https://seahorse.org:8191 should show a HTML page with title **Virtual Research Environment**
+* https://seahorse.org:8191/sdc should show a HTML page with title **SeaDataCloud Data Extraction Services**
+* https://seahorse.org:8191/import_service_init should show a HTML page with title **xyz**
+* https://seahorse.org:8191/quality_control_start redirects back to the first
+
+Without logging in/without the NextCloud connected, these services have no access to the user directory (to store data in), so they are not really functional. [TODO: True?]
+
+[TODO: Do I need to be logged in for that?]
 
 
 ### ERDDAP subsetting service (IFREMER)
@@ -234,19 +244,6 @@ See: https://github.com/SeaDataCloud/Documentation/wiki/Service:-VLIZ-BioQC-Serv
 
 See: https://github.com/SeaDataCloud/Documentation/wiki/Service:-Deltares-Visualisation-Service
 
-## How to check if it was ok
 
-ODV:
 
-* https://seahorse.org:8191 should show a HTML page with title **Virtual Research Environment**
-* https://seahorse.org:8191/sdc should show a HTML page with title **SeaDataCloud Data Extraction Services**
-* https://seahorse.org:8191/import_service_init should show a HTML page with title **xyz**
-* https://seahorse.org:8191/quality_control_start redirects back to the first
 
-Without logging in/without the NextCloud connected, these services have no access to the user directory (to store data in), so they are not really functional. [TODO: True?]
-
-[TODO: Do I need to be logged in for that?]
-
-DIVA:
-
-* https://seahorse.org/ should show the JupyterHub login page. You should be able to login using a set of test credentials (you would have set the test credentials in jupyter-config.py)
