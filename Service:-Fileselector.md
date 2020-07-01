@@ -1,5 +1,11 @@
 # File selector service
 
+OUTDATED : WORK IN PROGRESS, WE ARE MOVING THIS BEHIND A PROXY!
+OUTDATED 
+OUTDATED 
+OUTDATED 
+OUTDATED 
+
 **To be deployed on master-node, or on service-node?? On each service node?? On each service node, I think.**
 
 * Create a home directory for the fileselector, call it `fileselector`. Cd into it and add the following files:
