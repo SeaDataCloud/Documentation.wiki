@@ -153,6 +153,18 @@ Now is the time to run it!!!
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
-## Success checks
+## How to test the setup
 
-TODO
+From a user perspective:
+
+* Your server should show the VRE login page on port 443 (and forward from 80 to 443)
+* Login using Marine-ID should be possible
+* Clicking the Private Workspace should be possible. Viewing the pre-installed data should be possible, and uploading/downloading data from there.
+* The sync button in the private workspace should work and not throw errors - but it is currently not possible to check if the sync worked unless services are deployed.
+
+If you have access to the server:
+
+* Of course, the docker-compose logs should tell you whether anything fatal has happened.
+* Check if the local sync worked by adapting/uploading a file into the NextCloud and syncing it, then you can see whether it was properly synced to the local sync target folder. You can also artificially create conflicts between NextCloud and the sync target and test the conflict resolution.
+* Make sure to check the backup cronjob for the nextcloud data - very important not to lose our user's data!
+* Make sure you also check the mysql backup - if the user database is corrupt, we're screwed...
