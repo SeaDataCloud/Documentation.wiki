@@ -32,10 +32,10 @@ yum install wget
 ### Docker registry and docker network
 
 * Login to the SeaDataCloud Docker Registry (for the credentials, ask Themis/Merret/Sebastian), also see on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
-* Create the docker-network that all services will share:
+* Create the docker-network that all user-facing services will share:
 
 ```
-docker network create vre
+docker network create vre_proxy
 ```
 
 
