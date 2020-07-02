@@ -8,14 +8,58 @@ The service is running on `jellyfish.argo.grnet.gr` as plain http. We are using 
 
 ## Deployment
 
-* JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub:20200211_erddap-2`
-* ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100` (the `100` stands for the image version running with uid `1000`). Now: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200306-2`.
-* Service runs as uid 1000, called `isi_exp` in the container (with group 1000) to be able to read/write the synced user data.
+* JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub:20200211_erddap-2` **TODO CHECK**
+* ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100` (the `100` stands for the image version running with uid `1000`). Now: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200306-2`. **TODO CHECK**
+* Service runs as uid 1000, called `isi_exp` in the container (with group 1000) to be able to read/write the synced user data. **TODO CHECK**
 
 Mounts: 
 
-* Synced NextCloud user directories, from `/home/vre/nextcloud_data/` to `/nextcloud`
+* Synced NextCloud user directories, from `/home/vre/nextcloud_data/` to `/nfs-import`
 * Some ERDDAP service stuff, provided by Leo, from `/home/vre/erddap_servicedata/` to `/opt/tomcat8/webapps`
+* Config
+* Healthcheck
+
+Steps:
+
+* Create home dir called `erddap` (wherever you have your service directories)
+* Get docker-compose.yml and juypterhub_config.py
+* Adapt docker-compose.yml
+** `AUTH_URL` to the FQDM where your dashboard runs
+** Add that to `WHITELIST_AUTH` too
+** `ADMIN_PW` to any password you'd like to use to login for testing (without Marine-ID)
+** `JUPYTERHUB_CRYPT_KEY` to some value created by: `openssl rand -hex 32`
+** `HOST_NAME` to the FQDN of the machine where this runs (possibly `PORT_NAME` too)
+** `FILESELECTOR_URL` to full URL (incl. https) where file selector is reachable
+** All occurrences of `/nfs-import` if your NFS-shared workspace data is accessible somewhere else.
+* Config should be generic enough!
+
+```
+mkdir erddap
+cd erddap
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/jupyterhub_config.py
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/docker-compose.yml
+openssl rand -hex 32 # needed in next step
+vi docker-compose.yml
+
+
+* Create a directory where to store the service data (readonly, I think) (in this example/in Athens: `/home/vre/erddap_servicedata`)
+* Download the data needed by the service (from Leo/IFREMER)
+* In docker-compose.yml, change path in `HOST_WHERE_IS_ERDDAP_DATA` to that directory
+
+```
+mkdir /home/vre/erddap_servicedata
+# download data into there
+
+vi erddap/docker-compose.yml
+```
+
+* Get the healtcheck for jupyterhub, if not deployed already
+
+```
+cd /root/HEALTH
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchecks_for_containers/healthcheck_jupyterhub.sh
+
+```
 
 ## How to change the image name:
 
