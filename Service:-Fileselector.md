@@ -10,9 +10,20 @@ The file selector provides a graphical interface to select file/s from the user'
 
 To be deployed on the master-node (next to NextCloud).
 
-* Create a home directory for the fileselector, call it `fileselector`. Cd into it and add the docker-compose file:
+* Create a home directory for the fileselector (wherever your service directories are located), call it `fileselector`. Cd into it and add the docker-compose file:
 * docker-compose.yml (https://github.com/SeaDataCloud/vre-config/blob/master/services/fileselector/docker-compose.yml)
 * In the docker-compose file, make sure the bind-mounted volume is the volume where the NextCloud data is sitting, by changing the first part of this line: `- /nfs-export:/var/www/html/fileselector/storage/app/data` in the _volumes_ section.
+* Start the service
+
+```
+mkdir fileselector
+cd fileselector
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/fileselector/docker-compose.yml
+vi docker-compose.yml
+docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+Now it listens in port 80 inside the docker-network _vre_proxy_. The VRE's reverse proxy needs to be configured to proxy requests to the service, so it can be reached from outside.
 
 ## Usage
 
