@@ -41,7 +41,7 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchec
 
 The dashboard uses mysql for the user database. It is included in the docker-compose, so you do not need to install mysql.
 
-You can choose the location where mysql will store the data. You can store it in the /opt/vre/dashboard/mysql_data, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem. The same goes for the backup directory.
+You can choose the location where mysql will store the data. You can store it in the /opt/dashboard/mysql_data, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem. The same goes for the backup directory.
 
 * Create a directory that will be used by mysql to store the data, called `mysql_data`.
 * TEST: Maybe this needs to be chowned to 27:27, but I am not sure!
@@ -68,8 +68,8 @@ The docker-compose and some other resouces:
 * Download and unpack the mysql init script (by AWI) for the dashboard user database: Download on request, ask Sebastian or Merret (note to self: `.../vredash/mysql_resources/docker-entrypoint-initdb.d_dashboard.tgz`)
 
 ```
-mkdir /opt/vre/dashboard/mysql_resources # at STFC
-cd  /opt/vre/dashboard/mysql_resources   # at STFC
+mkdir /opt/dashboard/mysql_resources # at STFC
+cd  /opt/dashboard/mysql_resources   # at STFC
 #mkdir /root/vrehome/mysql_resources     # at GRNET
 #cd  /root/vrehome/mysql_resources       # at GRNET
 
@@ -137,15 +137,9 @@ Changes in the "workspace" section of docker-compose.yml:
 
 Future: There will be just one proxy
 
-The future is now:
+The future is now!
 
-## Proxy
-
-Future: There will be just one proxy
-
-The future is now! 👍 
-
-Create a directory for the reverse proxy and add the docker compose:
+Create a directory for the reverse proxy and add the docker compose, the conf, and a favicon.
 
 ```
 mkdir /opt/revproxy
@@ -158,6 +152,7 @@ wget https://github.com/SeaDataCloud/vre-config/raw/master/revproxy/favicon-32x3
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/nginx.conf
 ```
 
+In the docker-compose, make sure it points to the right locations for the SSL certificates and the nginx healthcheck. The run it.
 
 OLD
 
@@ -170,7 +165,7 @@ Download the **3** nginx config files:
 Then adapt the hostname inside them! **TODO explain**
 
 ```
-cd /opt/vre/dashboard/ # in Oxford
+cd /opt/dashboard/ # in Oxford
 # cd /root/vrehome     # in Athens
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_dashboard.conf
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_workspace.conf
