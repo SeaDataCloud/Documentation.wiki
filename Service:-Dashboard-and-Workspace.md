@@ -152,29 +152,9 @@ wget https://github.com/SeaDataCloud/vre-config/raw/master/revproxy/favicon-32x3
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/nginx.conf
 ```
 
-In the docker-compose, make sure it points to the right locations for the SSL certificates and the nginx healthcheck. The run it.
+In the docker-compose, make sure it points to the right locations for the SSL certificates and the nginx healthcheck.
 
-OLD
-
-Download the **3** nginx config files:
-
-1. "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf),
-2. "nginx_workspace.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace.conf), and
-3. "nginx_workspace_http.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_workspace_http.conf).
-
-Then adapt the hostname inside them! **TODO explain**
-
-```
-cd /opt/dashboard/ # in Oxford
-# cd /root/vrehome     # in Athens
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_dashboard.conf
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_workspace.conf
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/nginx_workspace_http.conf
-```
-
-Changes in docker-compose.yml:
-
-* Bind-mount ssh keys into the proxy containers in docker-compose.yml.
+In the config, adapt the line `server_name sdc-test.argo.grnet.gr;` to point to your own FQDN, and all the other occurrences of that URL. There is quite a few of them.
 
 Now is the time to run it!!!
 
