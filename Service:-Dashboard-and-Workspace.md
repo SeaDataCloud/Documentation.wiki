@@ -10,8 +10,8 @@ Dashboard and NextCloud will run in a common `docker-compose.yml`, which must be
 * Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
 
 ```
-mkdir /opt/vre/dashboard # in Oxford
-cd /opt/vre/dashboard    # in Oxford
+mkdir /opt/dashboard # in Oxford
+cd /opt/dashboard    # in Oxford
 #mkdir /root/vrehome # in Athens
 #cd /root/vrehome    # in Athens
 
@@ -20,6 +20,12 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/do
 
 
 ### Health checks
+
+Make one directory somewhere for all healthcheck script that may be used by more than one service. Into it, add the nginx healthcheck (and potentially other healthcheck files we come along while deployment).
+
+```
+mkdir /opt/healthchecks/
+```
 
 * Healthcheck for nginx: See on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
 * More healthchecks: [TODO]
