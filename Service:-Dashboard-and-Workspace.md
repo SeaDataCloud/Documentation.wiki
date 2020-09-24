@@ -25,10 +25,14 @@ Make one directory somewhere for all healthcheck script that may be used by more
 
 ```
 mkdir /opt/healthchecks/
+cd /opt/healthchecks/
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchecks_for_containers/healthcheck_nginx.sh
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchecks_for_containers/healthcheck_jupyterhub.sh
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchecks_for_containers/healthcheck_filebeat.sh
 ```
 
 * Healthcheck for nginx: See on the wiki page https://github.com/SeaDataCloud/Documentation/wiki/Deployment-commons
-* More healthchecks: [TODO]
+* More healthchecks: See here: https://github.com/SeaDataCloud/vre-config/tree/master/healthchecks_for_containers
 
 
 ## Dashboard 
