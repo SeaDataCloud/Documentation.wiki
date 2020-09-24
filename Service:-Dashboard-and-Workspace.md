@@ -137,6 +137,30 @@ Changes in the "workspace" section of docker-compose.yml:
 
 Future: There will be just one proxy
 
+The future is now:
+
+## Proxy
+
+Future: There will be just one proxy
+
+The future is now! 👍 
+
+Create a directory for the reverse proxy and add the docker compose:
+
+```
+mkdir /opt/revproxy
+cd /opt/revproxy
+#mkdir /root/revproxy # in Athens
+#cd /root/revproxy    # in Athens
+
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/docker-compose.yml
+wget https://github.com/SeaDataCloud/vre-config/raw/master/revproxy/favicon-32x32.png
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/nginx.conf
+```
+
+
+OLD
+
 Download the **3** nginx config files:
 
 1. "nginx_dashboard.conf" (https://github.com/SeaDataCloud/vre-config/blob/master/vrehome/nginx_dashboard.conf),
