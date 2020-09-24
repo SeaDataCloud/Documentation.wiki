@@ -7,7 +7,7 @@
 Dashboard and NextCloud will run in a common `docker-compose.yml`, which must be adapted with the local settings. The modifications are listed in the steps below. Some more scripts and things must be installed and configured.
 
 * Create a directory to run the services, called `dashboard` (in Athens it's called `vrehome`).
-* Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml)
+* Download docker-compose.yml file (https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/dashboard/docker-compose.yml)
 
 ```
 mkdir /opt/dashboard # in Oxford
@@ -15,7 +15,7 @@ cd /opt/dashboard    # in Oxford
 #mkdir /root/vrehome # in Athens
 #cd /root/vrehome    # in Athens
 
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/vrehome/docker-compose.yml
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/dashboard/docker-compose.yml
 ```
 
 
