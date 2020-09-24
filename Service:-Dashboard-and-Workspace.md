@@ -104,23 +104,23 @@ Changes in the "dashboard" section of docker-compose.yml:
 
 ### NextCloud and NFS
 
-You can choose the location where NextCloud will store the users' data. You can store it in the /opt/vre/dashboard/nextcloud_data/, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem.
+You can choose the location where NextCloud will store the users' data. You can store it in the /opt/dashboard/nextcloud_data, but in some cases this partition does not have much disk, so you can choose a different location in the filesystem.
 
 The directory has to be **exposed as NFS** or a similar way of letting other VMs in this data centre access the data.
 
-* Make a directory `nextcloud_data` where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
+* Make a directory `nextcloud_data` (or something similar denoting 'DATA') where NextCloud stores all its persistent user data. It should be owned by `33:33` and will be mounted to the container.
 * This directory should be exposed for services running in the same data centre, but on different VMs, i.e. as NFS  (or on some shared filesystem, or whatever. In Athens, it is an NFS server!)
 * Make sure this directory is properly backed up!!! --> See wiki page by Kostas: https://github.com/SeaDataCloud/Documentation/wiki/Backup
-* Also, create a directory for other NextCloud things, called `nextcloud_settings`.
+* Also, create a directory for other NextCloud things, called `/opt/dashboard/nextcloud`.
 
 ```
 # for user data
-#mkdir /opt/vre/dashboard/nextcloud_data  # in Oxford
+#mkdir /mnt/sdc-data  # in Oxford
 #mkdir /nfs-export                        # in Athens
-chown 33:33 /opt/vre/dashboard/nextcloud_data
+chown 33:33 /mnt/sdc-data
 
 # for settings:
-#mkdir /opt/vre/dashboard/nextcloud_settings # in Oxford
+#mkdir /opt/dashboard/nextcloud # in Oxford
 #mkdir /root/vrehome/nextcloud               # in Athens
 # permissions?
 ```
@@ -129,8 +129,8 @@ Changes in the "workspace" section of docker-compose.yml:
 
 * Add this server's FQDN to `trusted_domains` - as well as the FQDN of all the processing servers, which will use NextCloud for WebDAV authentication (until the dashboard has that endpoint)
 * Set `overwritehost` to this server's FQDN
-* Bind-mount the data directory (`/.../nextcloud_data`) to `/var/www/html/data:rw`
-* Bind-mount the other directory (`./nextcloud_settings`) to `/var/www/html:rw`
+* Bind-mount the data directory (`/mnt/sdc-data`) to `/var/www/html/data:rw`
+* Bind-mount the other directory (`./nextcloud`) to `/var/www/html:rw`
 
 
 ## Proxy
