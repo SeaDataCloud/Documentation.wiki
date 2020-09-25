@@ -78,11 +78,11 @@ ssh-copy-id -i ./vre-sync-key vre@<remotehost>
 
 Adapt the `remotehosts.json` file to contain each service node that needs to receive user data:
 
-* servername: This is the name of the server where the data is bein synced to. This can be any string, e.g. to designate a server that has just an IP.
-* site: This is the site where the server runs. This can be any string, but will be part of the URL to be called [TODO CHECK]
-* url: This is the FQDN (e.g. "jellyfish.argo.grnet.gr")
-* user: The name of the user that runs the services on the remote server to which you want to sync (should be `vre`, but ask the admin of the remote server).
-* dir: Directory where synced data should be stored to on the remote server.
+* `servername`: This is the name of the server where the data is bein synced to. This can be any string, e.g. to designate a server that has just an IP.
+* `site`: This is the site where the server runs. This can be any string, but will be part of the URL to be called [TODO CHECK]
+* `url`: This is the FQDN (e.g. "jellyfish.argo.grnet.gr")
+* `user`: The name of the user that runs the services on the remote server to which you want to sync (should be `vre`, but ask the admin of the remote server).
+* `dir`: Directory where synced data should be stored to on the remote server.
 
 Changes to `docker-compose.yml`:
 
