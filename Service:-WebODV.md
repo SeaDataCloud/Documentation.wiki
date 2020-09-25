@@ -5,6 +5,7 @@ WebODV needs the following items in the installation folder:
 * data (ask Sebastian)
 * odv_software (ask Sebastian)
 * settings (from Github)
+* settings/PKTenv (ask Sebastian, secret environment variables)
 * docker-compose.yml (from https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/docker-compose.yml)
 * .env (should be available from Github)
 
