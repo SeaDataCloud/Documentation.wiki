@@ -53,7 +53,28 @@ This tarball is pretty big - so, it will take a while to download and extract.
 ```
 cd /opt/odv/data
 wget <Data download location, contact Sebastian>
-tar xf ODV_data.tgz
+tar -xf ODV_data.tgz
+mv data/ODV_data/ data/ODV_background
+```
+Set permissions on the data folder
+
+```
+cd /opt/odv
+chown 1000:1000 -R data/*
+```
+## Download the ODV Software 
+
+```
+cd /opt/odv/
+wget <download link for ODV software from Sebastian>
+tar -xf odv_software.tgz
+```
+
+Set permissions for the odv_installation folder
+
+```
+cd /opt/odv/
+chown 1000:1000 -R odv_software
 ```
 
 ## Download and drop the necessary docker-compose files for installation
@@ -78,3 +99,54 @@ cp vre-config-master/services/odv/docker-compose.yml .
 rm -rf vre-config-master
 rm -f master.zip
 ```
+### Enviroment variables
+
+You need to set the environment variables now. Get the list of variables from Sebastian and paste into the local environment file. 
+
+```
+cd /opt/odv
+vi .env
+<paste the variables from Sebastian>
+```
+
+The .env file should look something like this (from STFC installation):
+
+```
+DATA_PATH=
+
+ODV_PATH=/opt/odv/
+
+MYSQL_ROOT_PASSWORD=
+MYSQL_DATABASE=
+MYSQL_USER=
+MYSQL_PASSWORD=
+
+FDQM=whaleshark.rl.ac.uk
+```
+
+### Change settings for WebODV
+
+```
+cd /opt/odv/settings
+rm -rf settings/JSON/*
+rm -rf settings/TreeviewsVar/*
+wget <link for PKTenv file from Sebastian>
+```
+
+Change the client URLs (Line 2) in settings files from `"client_url": "sdc-test.argo.grnet.gr"` to `"client_url": "<your URL for the service>"`
+
+**Now you should be in a position to start up ODV**
+
+## Start up ODV
+
+```
+docker-composer down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+If the above doesn't work, try splitting out to each command.
+
+`docker-compose down`,
+`docker-compose up -d`,
+`docker-compose logs --tail=100 -f`
+
+Test from the interface the dashboard interface. Be patient - things might take a while to get going. If it doesn't start up the first time, repeat the above step again and see if that helps it (possible bug).
