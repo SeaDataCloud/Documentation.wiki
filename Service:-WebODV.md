@@ -1,10 +1,17 @@
 # WebODV Setup
 
-WebODV is organised as different service modules:
-* ODV Extractor for Open Data (ODV_O_EXTRACTOR)
-* ODV Explorer for Open Data (ODV_O_EXPLORER)
-* ODV Extractor for Private Data (ODV_P_EXTRACTOR)
-* ODV Explorer for Private Data (ODV_P_EXPLORER)
+WebODV needs the following items in the installation folder:
+
+* data (ask Sebastian)
+* odv_software (ask Sebastian)
+* settings (from Github)
+* docker-compose.yml (from https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/odv/docker-compose.yml)
+* .env (should be available from Github)
+
+There are some prerequisites in the folder structure above:
+
+* Healthcheck folder (located at /opt/healthchecks for STFC installation)
+* Security folder (located at /opt/security for STFC installation) 
 
 # Instructions
 
