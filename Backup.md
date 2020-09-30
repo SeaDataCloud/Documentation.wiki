@@ -1,6 +1,6 @@
 # Backup of dashboard, NextCloud
 
-by Kostas E., 2020-02-13
+All Backup files are copied to the: [Dashboard](https://dashboard.argo.grnet.gr)
 
 Find files in [vre-config repo](https://github.com/SeaDataCloud/vre-config) at the utils/backup folder
 
