@@ -1,10 +1,11 @@
 # Survey user form
 We are using survey monkey to get feedback from the users. 
 
-The URL for the https://www.surveymonkey.com/r/297C5B6
+The URL for the survey 
+https://www.surveymonkey.com/r/297C5B6
 
 ## Info
-The surcey is under 
+The survey is under 
 
 login: seadatacloud
 email: themiszamani@gmail.com 
