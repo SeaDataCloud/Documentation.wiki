@@ -6,62 +6,150 @@ For every user, a ERDDAP container is started by a JupyterHub instance. JupyterH
 
 The service is running on `jellyfish.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://jellyfish.argo.grnet.gr/erddap`
 
-## Deployment
+Note: Will soon be moved to vre3.argo.grnet.gr!
 
-* JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub:20200211_erddap-2` **TODO CHECK**
-* ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100` (the `100` stands for the image version running with uid `1000`). Now: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200306-2`. **TODO CHECK**
-* Service runs as uid 1000, called `isi_exp` in the container (with group 1000) to be able to read/write the synced user data. **TODO CHECK**
+## Useful info and mounts
 
 Mounts: 
 
-* Synced NextCloud user directories, from `/home/vre/nextcloud_data/` to `/nfs-import`
-* Some ERDDAP service stuff, provided by Leo, from `/home/vre/erddap_servicedata/` to `/opt/tomcat8/webapps`
-* Config
+* NFS-Mounted NextCloud user directories (mounted from `/mnt/sdc-nfs-data/` to `/usr/share/userdirectories/`).
+* Some ERDDAP service stuff, provided by Leo (mounted from `/home/vre/erddap_servicedata/` to `/opt/tomcat8/webapps`)
+* Docker-compose file, config file, JupyterHub healthcheck file
 * Healthcheck
 
-Steps:
+Some info:
 
-* Create home dir called `erddap` (wherever you have your service directories)
-* Get docker-compose.yml and juypterhub_config.py
-* Adapt docker-compose.yml
-** `AUTH_URL` to the FQDM where your dashboard runs
-** Add that to `WHITELIST_AUTH` too
-** `ADMIN_PW` to any password you'd like to use to login for testing (without Marine-ID)
-** `JUPYTERHUB_CRYPT_KEY` to some value created by: `openssl rand -hex 32`
-** `HOST_NAME` to the FQDN of the machine where this runs (possibly `PORT_NAME` too)
-** `FILESELECTOR_URL` to full URL (incl. https) where file selector is reachable
-** All occurrences of `/nfs-import` if your NFS-shared workspace data is accessible somewhere else.
-* Config should be generic enough!
+* JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub_vre:20200428` (status 20201020)
+* ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` (status 20201020)
+* Service runs as uid 1000, called `isi_exp` in the container to be able to read/write the synced user data.
+* Group gid 10004 (`ditiisi`) **TODO Check**
+
+## Before deploying ERDDAP
+
+The NFS-mounted user data (NextCloud data) should already be in place before starting the deployment. So make sure you have the NFS-mounted user data
+ready `/mnt/sdc-nfs-data/`. This is how it should look:
 
 ```
-mkdir erddap
-cd erddap
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/jupyterhub_config.py
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/docker-compose.yml
-openssl rand -hex 32 # needed in next step
-vi docker-compose.yml
+[root@snf-7990 ~]# ls -lpah /mnt/sdc-nfs-data/
+total 6.8M
+drwxrwx---  27   33 1000 4.0K Oct 20 15:18 ./
+drwxr-xr-x.  7 root root 4.0K Sep 14 09:19 ../
+drwxrwxr-x   4   33 1000 4.0K Oct 20 05:08 admin/
+drwxrwxr-x  10   33 1000 4.0K Sep 15 10:35 appdata_ocn8npls9fx3/
+drwxrwxr-x   6   33 1000 4.0K Sep 15 09:15 appdata_ocz2pnx2ewe6/
+drwxrwxr-x   2   33 1000 4.0K Sep 15 09:15 files_external/
+-rw-rw-r--   1   33 1000  324 Sep 15 09:15 .htaccess
+-rw-rw-r--   1   33 1000    0 Sep 15 09:15 index.html
+-rw-r-----   1   33 1000  44K Oct 20 14:53 nextcloud.log
+-rw-rw-r--   1   33 1000    0 Sep 14 12:46 .ocdata
+-rw-rw-r--   1   33 1000 6.7M Oct 20 15:18 owncloud.db
+drwxrwxr-x   4   33 1000 4.0K Sep 17 15:07 vre_tomandjerrymarineidorgcgfqwt7j/ # one user
+drwxrwxr-x   4   33 1000 4.0K Sep 25 05:54 vre_bugsbunnymarineidorgy4773w8y/   # another user (...)
+```
+
+* **Important:** If you mount then on a different path, you must later adapt the value for `HOST_WHERE_ARE_USERDIRS` to that path in `.env`
+* **Important:** If you don't use the NFS-mounted NextCloud data, but synchronized (i.e. copied) data, quite a few settings change: **TODO**
 
 
-* Create a directory where to store the service data (readonly, I think) (in this example/in Athens: `/home/vre/erddap_servicedata`)
-* Download the data needed by the service (from Leo/IFREMER)
-* In docker-compose.yml, change path in `HOST_WHERE_IS_ERDDAP_DATA` to that directory
+## Deployment step-by-step
+
+
+* Create a directory where to store the service data (readonly, I think, TODO CHECK). In Athens, we use `/home/vre/erddap_servicedata`.
+* **Important:** If you use a different directory, you must change `HOST_WHERE_IS_ERDDAP_DATA` in `.env` later on!
 
 ```
 mkdir /home/vre/erddap_servicedata
-# download data into there
-
-vi erddap/docker-compose.yml
+cd /home/vre/erddap_servicedata/
 ```
 
-* Get the healtcheck for jupyterhub, if not deployed already
+* Get the the data needed by the service (called `erddap_webapps.tar.gz`, 978 MB):
+** Either download the data (Leo Bruvry-Lagadec, mailto:Leo.Bruvry.Lagadec@ifremer.fr).
+** Or copy it from the previous deployments, e.g. from jellyfish (in `/home/vre/erddap_servicedata/erddap_webapps.tar.gz`). If you have SSH access to GRNET's VMs, you can `scp` the data:
 
 ```
+# download from jellyfish:
+scp -i ~/.ssh/id_rsa_2 root@jellyfish.argo.grnet.gr:/home/vre/erddap_servicedata/erddap_webapps.tar.gz ./
+# upload to new vm (change FQDM of course!):
+scp -i ~/.ssh/id_rsa_2 ./erddap_webapps.tar.gz root@vre3.argo.grnet.gr:/home/vre/erddap_servicedata/
+```
+
+* Check the MD5 checksum: Should be `7dba2aafb8836844190798905cd9c62d` (on 20201020)
+* Uncompress the data
+
+```
+cd /home/vre/erddap_servicedata/
+md5sum erddap_webapps.tar.gz 
+tar xvfz /home/vre/erddap_servicedata/erddap_webapps.tar.gz
+```
+
+* Create home dir called `erddap` (wherever you have your service directories, e.g. `/root/erddap`)
+* Download docker-compose.yml, .env, config
+
+```
+mkdir /root/erddap
+cd /root/erddap
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/docker-compose.yml
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/jupyterhub_config.py
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/env-jellyfish
+mv env-jellyfish .env
+```
+
+Changes to `docker-compose.yml`:
+
+* No changes, I think TODO TRUE???
+
+
+Changes to `jupyterhub_config.py`:
+
+* No changes, I think TODO TRUE??
+
+Changes to `.env`
+
+* Change the value of `ADMIN_PW` to some value of your choice (replace `foo`).
+* Change the value of `JUPYTERHUB_CRYPT_KEY` to the result of running `openssl rand -hex 32` (replace `foo`).
+* Change the value of `HOST_NAME` to the FQDM of the machine where erddap will be reachable (replace  `jellyfish.argo.grnet.gr`).
+
+```
+vi .env                 # do changes!
+openssl rand -hex 32    # result goes into .env, for CRYPT_KEY!
+```
+
+* Download and deploy the healthcheck for jupyterhub, if not deployed already.
+* It needs to be executable, need to run `chmod`
+* **Important:** If you store it on a different path, you must adapt the value for `HEALTH` to that path in `.env`
+
+```
+# mkdir /root/HEALTH (if not exists)
 cd /root/HEALTH
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchecks_for_containers/healthcheck_jupyterhub.sh
-
+chmod u+x /root/HEALTH
 ```
 
-## How to change the image name:
+* Start the service
+
+```
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+* Now deploy the reverse proxy, without which the service cannot be reached from outside!
+
+## Test the deployment
+
+* Hub must be healthy! That takes about a minute.
+
+```
+docker ps -a | grep erddap
+```
+
+* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
+* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
+
+
+* **TODO**
+
+## Maintenance
+
+* How to change the image name: **TODO** Old!
 
 ```
 cd /root/erddap
