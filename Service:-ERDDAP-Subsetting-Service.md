@@ -63,8 +63,8 @@ cd /home/vre/erddap_servicedata/
 ```
 
 * Get the the data needed by the service (called `erddap_webapps.tar.gz`, 978 MB):
-** Either download the data (Leo Bruvry-Lagadec, mailto:Leo.Bruvry.Lagadec@ifremer.fr).
-** Or copy it from the previous deployments, e.g. from jellyfish (in `/home/vre/erddap_servicedata/erddap_webapps.tar.gz`). If you have SSH access to GRNET's VMs, you can `scp` the data:
+ * Either download the data (Leo Bruvry-Lagadec, mailto:Leo.Bruvry.Lagadec@ifremer.fr).
+ * Or copy it from the previous deployments, e.g. from jellyfish (in `/home/vre/erddap_servicedata/erddap_webapps.tar.gz`). If you have SSH access to GRNET's VMs, you can `scp` the data:
 
 ```
 # download from jellyfish:
@@ -96,18 +96,25 @@ mv env-jellyfish .env
 
 Changes to `docker-compose.yml`:
 
-* No changes, I think TODO TRUE???
+* No changes. (But make sure the URL used for authentication is included in the `WHITELIST_AUTH` env value!).
 
 
 Changes to `jupyterhub_config.py`:
 
-* No changes, I think TODO TRUE??
+* No changes. (But there is a section with ERDDAP-specific config, which should be included via `if True:` by default, but to be sure you can check again, just in case this config file was copied from some other service where it was set to `if False:`...)
 
 Changes to `.env`
 
 * Change the value of `ADMIN_PW` to some value of your choice (replace `foo`).
 * Change the value of `JUPYTERHUB_CRYPT_KEY` to the result of running `openssl rand -hex 32` (replace `foo`).
 * Change the value of `HOST_NAME` to the FQDM of the machine where erddap will be reachable (replace  `jellyfish.argo.grnet.gr`).
+* Other values **may** have to change in case you use different paths than in this guide, e.g.:
+  * `HEALTH=` in case you **don't** store your healthcheck files in `/root/HEALTH/`
+  * `HOST_WHERE_ARE_USERDIRS` in case you **don't** have the NextCloud data in `/mnt/sdc-nfs-data/`
+  * `HOST_WHERE_IS_ERDDAP_DATA` in case you **don't** have the ERDDAP service data in `home/vre/erddap_servicedata/`+
+  * ... (just look :)) ...
+
+
 
 ```
 vi .env                 # do changes!
@@ -125,15 +132,17 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchec
 chmod u+x /root/HEALTH
 ```
 
+* Pull the ERDDAP image
 * Start the service
 
 ```
+docker pull registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
 * Now deploy the reverse proxy, without which the service cannot be reached from outside!
 
-## Test the deployment
+## Testing and troubleshooting the deployment
 
 * Hub must be healthy! That takes about a minute.
 
@@ -144,38 +153,51 @@ docker ps -a | grep erddap
 * Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
 * Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
 
+###  Error 500 : Internal Server Error (1)
 
-* **TODO**
+```
+500 : Internal Server Error
+```
+
+If you see this error in the browser after you try to log in, it might be a problem with the authentication whitelist!
+
+You can check in the hub logs. If you find a line similar to this, then you may have to check the value of `WHITELIST_AUTH` in `/root/erddap/docker-compose.yml`.
+
+```
+hub_erddap_1  | WARNING:vreauthenticator.vreauthenticator:URL not permitted for authentication: https://vre.seadatanet.org
+```
+
+###  Error 500 : Internal Server Error (2)
+
+```
+500 : Internal Server Error
+Error in Authenticator.pre_spawn_start: IndexError list index out of range
+```
+
+If you see this error in the browser after you try to log in, it might be a problem with the mounts!
+
+You can check in the hub logs. If you find a line similar to this, with two slashes `//` one after the other, then you may have to remove the pending slash from the value of `HOST_WHERE_ARE_USERDIRS` in `/root/erddap/.env`.
+
+```
+hub_erddap_1  | INFO:vreauthenticator.vreauthenticator:User directory will be: /myusername/files (bind-mounted from /mnt/sdc-nfs-data//myusername/files).
+```
 
 ## Maintenance
 
-* How to change the image name: **TODO** Old!
+Last updated by Merret 20201020
 
-```
-cd /root/erddap
-vi docker-compose.yml
-# change the line:
-#       DOCKER_JUPYTER_IMAGE: registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200211-2-100
+* How to view the hub's logs: `cd /root/erddap` and then `dolo` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
 
-# then restart the service!
+* How to change the image name:
+  * Change the value for `DOCKER_JUPYTER_IMAGE` in `/root/erddap/.env`. It is `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` on 20201020.
+  * Then restart the service: `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
 
-```
-
-## How to restart the service:
-
-```
-cd /root/erddap
-docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f
-# (this command has a shortcut in ~/.bashrc, called "doco")
-```
-
-## Work in progress:
-
-* Waiting for the NextCloud data from `sdc-test.argo.grnet.gr` to be NFS mounted to `jellyfish`.
+* How to restart the service:
+  * Change into its directory via `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
 
 
 
-## Troubleshooting / previously solved problems
+## Troubleshooting / previously solved problems (possibly outdated)
 
 ### User data
 
