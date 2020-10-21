@@ -171,13 +171,17 @@ docker ps -a | grep erddap
 
 ## Maintenance
 
-Last updated by Merret 20201020
-
 * How to view the hub's logs: `cd /root/erddap` and then `dolo` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
 
-* How to change the image name:
+* How to change the image name (of the JupyterHub container):
+  * Change it in docker-compose.yml and restart the service. Probably the previously spawned containers can keep running, unless the changes were too big.
+  * Ideally, remove the old image: `docker image rm <old-imagename>`, so it does not take up space.
+
+* How to change the image name (of the spawned containers):
   * Change the value for `DOCKER_JUPYTER_IMAGE` in `/root/erddap/.env`. It is `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` on 20201020.
-  * Then restart the service: `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
+  * Then restart the service.
+  * Make sure to remove the existing containers `docker rm <containername>`, as running containers are not changed of course.
+  * Ideally, remove the old image: `docker image rm <old-imagename>`, so it does not take up space.
 
 * How to restart the service:
   * Change into its directory via `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
@@ -187,40 +191,14 @@ Last updated by Merret 20201020
 ## Troubleshooting / previously solved problems
 
 
-###  Error 500 : Internal Server Error (1)
+###  Error 500 : Internal Server Error
 
-```
-500 : Internal Server Error
-```
+For several possible causes and solutions of Internal Server Errors, check out: https://github.com/merretbuurman/jupyterhub-vreauthenticator#troubleshooting--previously-solved-problems
 
-If you see this error in the browser after you try to log in, it might be a problem with the authentication whitelist!
-
-You can check in the hub logs. If you find a line similar to this, then you may have to check the value of `WHITELIST_AUTH` in `/root/erddap/docker-compose.yml`.
-
-```
-hub_erddap_1  | WARNING:vreauthenticator.vreauthenticator:URL not permitted for authentication: https://vre.seadatanet.org
-```
-
-###  Error 500 : Internal Server Error (2)
-
-```
-500 : Internal Server Error
-Error in Authenticator.pre_spawn_start: IndexError list index out of range
-```
-
-If you see this error in the browser after you try to log in, it might be a problem with the mounts!
-
-You can check in the hub logs. If you find a line similar to this, with two slashes `//` one after the other, then you may have to remove the pending slash from the value of `HOST_WHERE_ARE_USERDIRS` in `/root/erddap/.env`.
-
-```
-hub_erddap_1  | INFO:vreauthenticator.vreauthenticator:User directory will be: /myusername/files (bind-mounted from /mnt/sdc-nfs-data//myusername/files).
-```
-
-The following are possibly outdated:
 
 ### User data
 
-User data is expected in `/nextcloud`. It should be directly the user's data, so no directory with the user's name first, and no `files` directory, ...
+Inside the container, ERDDAP expects the user's data in `/nextcloud`. It should be directly the user's data, so no directory with the user's name first, and no `files` directory, ...
 
 The same path that is passed by the file selector must be findable on this path.
 
@@ -309,75 +287,9 @@ MEMORY_LIMIT = os.environ.get('MEMORY_LIMIT', '2G')
 c.Spawner.mem_limit = MEMORY_LIMIT
 ```
 
-
-
 ### Testing without the nginx proxy
 
-If you want to test on port 443 but without the nginx proxy. Note that the other services that run behind the nginx will not be accessible during this! 
-
-* Stop nginx (or leave it on if you want to keep nginx running): `cd /root/nginx && docker-compose stop`
-* Make JupyterHub listen directly to outside, on port 443 (or 444 if you want to keep nginx running on 443):
-
-```
-   ports:
-    - 443:8000
-```
-
-* Mount the SSL certs:
-
-```
-     # SSL cert+key
-     - /root/cert/cert.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
-     - /root/cert/cert.key:/srv/jupyterhub/ssl/private/myhost.key:rw
-```
-
-* Switch on SSL:
-
-```
-   environment:
-   ...
-      SSL_OFF: 'false'
-```
-
-This switches on SSL termination in jupyterhub_config.py:
-
-```
-SSL_OFF = os.environ.get('SSL_OFF', 'false')
-SSL_OFF = (SSL_OFF.lower() == 'true')
-if not SSL_OFF:
-    c.JupyterHub.ssl_cert = '/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt'
-    c.JupyterHub.ssl_key = '/srv/jupyterhub/ssl/private/myhost.key'
-```
-
-* Restart the JupyterHub: `cd /root/erddap && doco`
-* If you have deployed JupsterHub on a different port than 443, you must change the port in the dashboard where users are sent! (Either temporarily on client side using the browser's HTML inspection tools, or temporarily on server side inside the dashboard container, or permanently in the dashboard image).
-
-### To change back to proxied version:
-
-* Only expose port 8000, not to the outside:
-
-```
-   ports:
-    - 8000
-```
-
-* Unmount the SSL certs:
-
-```
-     # SSL cert+key
-     #- /root/cert/cert.pem:/srv/jupyterhub/ssl/certs/myhost_cert_and_chain.crt:rw
-     #- /root/cert/cert.key:/srv/jupyterhub/ssl/private/myhost.key:rw
-```
-
-* Switch off SSL:
-
-```
-   environment:
-   ...
-      SSL_OFF: 'true'
-```
-* Restart the JupyterHub: `cd /root/erddap && doco`
-* Change back to port 443 in the dashboard, in case that was changed
+Check out here: https://github.com/merretbuurman/jupyterhub-vreauthenticator#adding-ssl
 
 ### Locations in container
 
@@ -404,8 +316,8 @@ Copying the logs and setup.xml to Leo's NextCloud:
 
 ```
 # setup.xml
-USER_NAME='vre_buurmanmarineidorgr8255g4x'
-LOG_OWNER='vre_lbruvrylmarineidorg9tjzpyb7'
+USER_NAME='vre_buurmanmarineidorgr8255g4x'    # outdates username
+LOG_OWNER='vre_lbruvrylmarineidorg9tjzpyb7'   # outdates username
 
 # See what's in there:
 docker exec erddap-${USER_NAME} ls -lpah /opt/tomcat8/logs/
@@ -431,50 +343,3 @@ ls -lpah /nfs-import/${LOG_OWNER}/files/service_logs/merrets_container
 
 
 
-
---------------------
-
-## Old ERDDAP instructions:
-
-
-10 February 2020
-
-ERDDAP runs as one container per user, spawned by JupyterHub.
-
-What settings are needed?
-
-* At the moment, ERDDAP still runs as uid `25849` and gid `10004`. This will be a problem once they will want to read user data.
-* As the ERDDAP service listens, inside its container, at port `8091`, we need to point JupyterHub to this port. By default, JuypterHub tries to access the service on port `8888` (Notebook's default server), so we change this by adding to JupyterHub config: `c.DockerSpawner.port=8091` and `c.DockerSpawner.container_port=8091`.
-* The ERDDAP service needs two volume mounts with static data: `/erddapData` and `/opt/tomcat8/webapps`. Or rather, the `/erddapData` can be removed, instead we'll user the private user's workspace, mounted `/nextcloud`.
-* The ERDDAP expects the environment variables `HOST_NAME` and `PORT_NAME`. These must be set in the docker-compose, and then added to the container's env, in jupyterhub_config.py.
-
-Additions/changes in jupyterhub_config.py:
-
-```
-# PORT
-c.DockerSpawner.port=8091
-c.DockerSpawner.container_port=8091
-
-# Tell the service where it will listen:
-container_env['POST_NAME'] = os.environ['PORT_NAME']
-container_env['HOST_NAME'] = os.environ['HOST_NAME']
-
-# Add the two directories:
-c.DockerSpawner.volumes = {
-    HOST_LOCATION_USERDIRS+'/{username}/': USERDIR_INSIDE_CONTAINER+'/nextcloud',
-    '/scratch/vre/erddap/static_data/runtime/data/':'/erddapData', # deprecated
-    '/scratch/vre/erddap/static_data/runtime/tomcat/erddap-webapps/':'/opt/tomcat8/webapps',
-}
-```
-
-
-docker-compose.yml:
-
-```
-      DOCKER_JUPYTER_IMAGE: registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200210
-      RUN_AS_USER: 25849
-      RUN_AS_GROUP: 10004
-      HOST_NAME: 'bluewhale.dkrz.de'
-      PORT_NAME: 8888
-
-```
