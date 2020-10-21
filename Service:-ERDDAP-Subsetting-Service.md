@@ -157,7 +157,7 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 
 * Now deploy the reverse proxy, without which the service cannot be reached from outside!
 
-## Testing and troubleshooting the deployment
+## Testing the deployment
 
 * Hub must be healthy! That takes about a minute.
 
@@ -167,6 +167,25 @@ docker ps -a | grep erddap
 
 * Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
 * Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
+
+
+## Maintenance
+
+Last updated by Merret 20201020
+
+* How to view the hub's logs: `cd /root/erddap` and then `dolo` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
+
+* How to change the image name:
+  * Change the value for `DOCKER_JUPYTER_IMAGE` in `/root/erddap/.env`. It is `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` on 20201020.
+  * Then restart the service: `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
+
+* How to restart the service:
+  * Change into its directory via `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
+
+
+
+## Troubleshooting / previously solved problems
+
 
 ###  Error 500 : Internal Server Error (1)
 
@@ -197,22 +216,7 @@ You can check in the hub logs. If you find a line similar to this, with two slas
 hub_erddap_1  | INFO:vreauthenticator.vreauthenticator:User directory will be: /myusername/files (bind-mounted from /mnt/sdc-nfs-data//myusername/files).
 ```
 
-## Maintenance
-
-Last updated by Merret 20201020
-
-* How to view the hub's logs: `cd /root/erddap` and then `dolo` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
-
-* How to change the image name:
-  * Change the value for `DOCKER_JUPYTER_IMAGE` in `/root/erddap/.env`. It is `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` on 20201020.
-  * Then restart the service: `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
-
-* How to restart the service:
-  * Change into its directory via `cd /root/erddap/` and then `doco` (shortcut in /root/.bashrc for: `docker-compose down && docker-compose up -d && docker-compose logs --tail=100 - f`)
-
-
-
-## Troubleshooting / previously solved problems (possibly outdated)
+The following are possibly outdated:
 
 ### User data
 
