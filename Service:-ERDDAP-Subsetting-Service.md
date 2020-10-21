@@ -6,23 +6,38 @@ For every user, a ERDDAP container is started by a JupyterHub instance. JupyterH
 
 The service is running on `jellyfish.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://jellyfish.argo.grnet.gr/erddap`
 
-Note: Will soon be moved to vre3.argo.grnet.gr!
+Note: Will soon be moved to `vre3.argo.grnet.gr`!
 
 ## Useful info and mounts
 
-Mounts: 
+What will be mounted into the JupyterHub (defined in docker-compose.yml): 
 
-* NFS-Mounted NextCloud user directories (mounted from `/mnt/sdc-nfs-data/` to `/usr/share/userdirectories/`).
-* Some ERDDAP service stuff, provided by Leo (mounted from `/home/vre/erddap_servicedata/` to `/opt/tomcat8/webapps`)
-* Docker-compose file, config file, JupyterHub healthcheck file
-* Healthcheck
+* NFS-Mounted NextCloud user directories. Mounted from `/mnt/sdc-nfs-data/` to `/usr/share/userdirectories/`.
+  * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS` (`/mnt/sdc-nfs-data/`), which contains all the users' directories. 
+* JupyterHub config file. Mounted from `/root/erddap/jupyterhub_config.py` to `/srv/jupyterhub/jupyterhub_config.py`.
+* Docker socket, needed to spawn containers. Mounted from `/var/run/docker.sock` to the same location inside the container).
+
+
+What will be mounted into the spawned containers (defined in jupyterhub_config.py, setting `c.DockerSpawner.volumes`, via the dict `volume_mounts`):
+
+* ERDDAP webapps, provided by Leo. Mounted from `/home/vre/erddap_servicedata/erddap-webapps` to `/opt/tomcat8/webapps`.
+  * The location on the host can be chosen, it is defined by `HOST_WHERE_IS_ERDDAP_DATA/erddap-webapps`.
+  * The location in the spawned container is fixed. ERDDAP expects it there and will fail if not found.
+* ERDDAP service data, provided by Leo. Mounted from `/home/vre/erddap_servicedata` to `/service_data`.
+  * The location on the host can be chosen, it is defined by `HOST_WHERE_IS_ERDDAP_DATA`.
+  * The location in the spawned container is fixed. ERDDAP expects it there and will fail if not found.
+* The user's directory. Mounted from `/mnt/sdc-nfs-data/<username>/files` to `/nextcloud`. 
+  * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS` (`/mnt/sdc-nfs-data/`), which contains all the users' directories, and `USERDIR_TEMPLATE_HOST`, which defines the user-specific part of the path: `/{raw_username}/files` in case the original NextCloud data is used (e.g. via NFS-mount or directly from disk), which is the case here, as we run ERDDAP on one of GRNET's VMs with NFS-mount, or `/{raw_username}` if the synchronized NextCloud data is used. 
+  * The location inside the spawned container can be chosen, it is defined by `USERDIR_IN_CONTAINER`, but we don't recommend changing it, as this might confuse the users.
+
 
 Some info:
 
-* JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub_vre:20200428` (status 20201020)
+* JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub_vre:20201020` (status 20201020)
 * ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` (status 20201020)
 * Service runs as uid 1000, called `isi_exp` in the container to be able to read/write the synced user data.
-* Group gid 10004 (`ditiisi`) **TODO Check**
+  * This is defined inside the service, and can only be changed in the service image. By setting `RUN_AS_USER=1000` we make sure that the JupyterHub also chowns files to `1000` when creating user directories. But as we mount existing user directories, this should not really have an effect. However, the mounted data must be readable/writeable by `1000`. But it is owned by `33`?! Readable/writeable by group `1000`, but the service seems to run as grou `10004` - ??? **TODO CHECK**
+  * Data inside the service image is owned by gid 10004 (`ditiisi`), but I am not sure why.
 
 ## Before deploying ERDDAP
 
@@ -109,7 +124,6 @@ Changes to `.env`
 * Change the value of `JUPYTERHUB_CRYPT_KEY` to the result of running `openssl rand -hex 32` (replace `foo`).
 * Change the value of `HOST_NAME` to the FQDM of the machine where erddap will be reachable (replace  `jellyfish.argo.grnet.gr`).
 * Other values **may** have to change in case you use different paths than in this guide, e.g.:
-  * `HEALTH=` in case you **don't** store your healthcheck files in `/root/HEALTH/`
   * `HOST_WHERE_ARE_USERDIRS` in case you **don't** have the NextCloud data in `/mnt/sdc-nfs-data/`
   * `HOST_WHERE_IS_ERDDAP_DATA` in case you **don't** have the ERDDAP service data in `home/vre/erddap_servicedata/`+
   * ... (just look :)) ...
@@ -119,17 +133,6 @@ Changes to `.env`
 ```
 vi .env                 # do changes!
 openssl rand -hex 32    # result goes into .env, for CRYPT_KEY!
-```
-
-* Download and deploy the healthcheck for jupyterhub, if not deployed already.
-* It needs to be executable, need to run `chmod`
-* **Important:** If you store it on a different path, you must adapt the value for `HEALTH` to that path in `.env`
-
-```
-# mkdir /root/HEALTH (if not exists)
-cd /root/HEALTH
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/healthchecks_for_containers/healthcheck_jupyterhub.sh
-chmod u+x /root/HEALTH
 ```
 
 * Pull the ERDDAP image
