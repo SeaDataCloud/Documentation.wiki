@@ -13,7 +13,7 @@ Note: Will soon be moved to `vre3.argo.grnet.gr`!
 What will be mounted into the JupyterHub (defined in docker-compose.yml): 
 
 * NFS-Mounted NextCloud user directories. Mounted from `/mnt/sdc-nfs-data/` to `/usr/share/userdirectories/`.
-  * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS` (`/mnt/sdc-nfs-data/`), which contains all the users' directories. 
+  * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS`, which contains all the users' directories. 
 * JupyterHub config file. Mounted from `/root/erddap/jupyterhub_config.py` to `/srv/jupyterhub/jupyterhub_config.py`.
 * Docker socket, needed to spawn containers. Mounted from `/var/run/docker.sock` to the same location inside the container).
 
