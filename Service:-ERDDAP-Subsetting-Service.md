@@ -89,19 +89,27 @@ scp -i ~/.ssh/id_rsa_2 ./erddap_webapps.tar.gz root@vre3.argo.grnet.gr:/home/vre
 ```
 
 * Check the MD5 checksum: Should be `7dba2aafb8836844190798905cd9c62d` (on 20201020)
+
+```
+md5sum /home/vre/erddap_servicedata/erddap_webapps.tar.gz 
+```
+
 * Uncompress the data
 
 ```
 cd /home/vre/erddap_servicedata/
-md5sum erddap_webapps.tar.gz 
 tar xvfz /home/vre/erddap_servicedata/erddap_webapps.tar.gz
 ```
 
 * Create home dir called `erddap` (wherever you have your service directories, e.g. `/root/erddap`)
-* Download docker-compose.yml, .env, config
 
 ```
 mkdir /root/erddap
+```
+
+* Download docker-compose.yml, .env, config
+
+```
 cd /root/erddap
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/docker-compose.yml
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/jupyterhub_config.py
@@ -118,7 +126,7 @@ Changes to jupyterhub_config.py:
 
 * No changes. (But there is a section with ERDDAP-specific config, which should be included via `if True:` by default, but to be sure you can check again, just in case this config file was copied from some other service where it was set to `if False:`...)
 
-Changes to `.env`
+Changes to .env:
 
 * Change the value of `ADMIN_PW` to some value of your choice (replace `foo`).
 * Change the value of `JUPYTERHUB_CRYPT_KEY` to the result of running `openssl rand -hex 32` (replace `foo`).
@@ -136,10 +144,14 @@ openssl rand -hex 32    # result goes into .env, for CRYPT_KEY!
 ```
 
 * Pull the ERDDAP image
-* Start the service
 
 ```
 docker pull registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812
+```
+
+* Start the service
+
+```
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
