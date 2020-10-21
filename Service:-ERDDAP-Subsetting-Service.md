@@ -109,12 +109,12 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/e
 mv env-jellyfish .env
 ```
 
-Changes to `docker-compose.yml`:
+Changes to docker-compose.yml:
 
 * No changes. (But make sure the URL used for authentication is included in the `WHITELIST_AUTH` env value!).
 
 
-Changes to `jupyterhub_config.py`:
+Changes to jupyterhub_config.py:
 
 * No changes. (But there is a section with ERDDAP-specific config, which should be included via `if True:` by default, but to be sure you can check again, just in case this config file was copied from some other service where it was set to `if False:`...)
 
