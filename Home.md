@@ -4,8 +4,8 @@ Welcome to the Documentation wiki!
 
 We have documentation to deploy the infrastructure. This consists ot two parts:
 
-* Master node (only one), running the dashboard and the master data workspace (instructions: https://github.com/SeaDataCloud/Documentation/wiki/Deploying-the-master-node)
-* Service nodes (at each site), running the processing services (instructions: https://github.com/SeaDataCloud/Documentation/wiki/Deploying-a-service-node)
+* Master node (only one), running the dashboard, the data workspace and ODV (instructions: https://github.com/SeaDataCloud/Documentation/wiki/Deploying-the-master-node)
+* Service nodes (several), running the processing services (instructions: https://github.com/SeaDataCloud/Documentation/wiki/Deploying-a-service-node)
 
 # Developing a processing service
 
