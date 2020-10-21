@@ -36,8 +36,8 @@ Some info:
 * JupyterHub image: `registry-sdc.argo.grnet.gr/jupyterhub_vre:20201020` (status 20201020)
 * ERDDAP image: `registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812` (status 20201020)
 * Service runs as uid 1000, called `isi_exp` in the container to be able to read/write the synced user data.
-  * This is defined inside the service, and can only be changed in the service image. By setting `RUN_AS_USER=1000` we make sure that the JupyterHub also chowns files to `1000` when creating user directories. But as we mount existing user directories, this should not really have an effect. However, the mounted data must be readable/writeable by `1000`. But it is owned by `33`?! Readable/writeable by group `1000`, but the service seems to run as grou `10004` - ??? **TODO CHECK**
-  * Data inside the service image is owned by gid 10004 (`ditiisi`), but I am not sure why.
+  * This is defined inside the service, and can only be changed in the service image. By setting `RUN_AS_USER=1000` we make sure that the JupyterHub also chowns files to `1000` when creating user directories. But as we mount existing user directories, this should not really have an effect. However, the mounted data must be readable/writeable by `uid 1000`. But it is owned by `uid 33`?! Readable/writeable by group `gid 1000`, but the service seems to run as group `gid 10004` - ??? **TODO CHECK**
+  * Data inside the service image is owned by `gid 10004` (`ditiisi`), but I am not sure why.
 
 ## Before deploying ERDDAP
 
@@ -63,7 +63,7 @@ drwxrwxr-x   4   33 1000 4.0K Sep 25 05:54 vre_bugsbunnymarineidorgy4773w8y/   #
 ```
 
 * **Important:** If you mount then on a different path, you must later adapt the value for `HOST_WHERE_ARE_USERDIRS` to that path in `.env`
-* **Important:** If you don't use the NFS-mounted NextCloud data, but synchronized (i.e. copied) data, quite a few settings change: **TODO**
+* **Important:** If you don't use the NFS-mounted NextCloud data, but synchronized (i.e. copied) data, you must change the `USERDIR_TEMPLATE_HOST` to `/{raw_username}`. Also you must make sure that the synchronization is triggered, by the user (clicking on "sync" in the workspace, or by some cronjob).
 
 
 ## Deployment step-by-step
