@@ -117,11 +117,6 @@ upstream jhub_web {
            return 302 https://vre.seadatanet.org;
         }
 
-        # works, but returns ugly 403
-        #limit_except POST {
-        #    deny all;
-        #}
-
         proxy_pass http://jhub_web/erddap/hub/login$1$is_args$args;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -206,19 +201,6 @@ Now, to allow us developers/admins local logins, we add a route from a different
     # but hides this from VRE users by using the /locallogin route.
     location = /erddap/locallogin {
         proxy_pass http://jhub_web/erddap/hub/login;
-        proxy_set_header Host $http_host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        # According to
-        # https://jupyterhub.readthedocs.io/en/stable/reference/config-proxy.html
-        # websocket headers
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection $connection_upgrade;
-
-        # JHub does not know about SSL so it might try to redirect to http://, so
-        # we need to make sure to add https://:
-        proxy_redirect http://jellyfish.argo.grnet.gr https://jellyfish.argo.grnet.gr;
+        ...
     }
 ```
