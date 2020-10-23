@@ -3,6 +3,29 @@
 (Last changed 20201023)
 
 
+## Basic info
+
+For every user, a JupyterNoteboook container with divnd installed is started by a JupyterHub instance. JupyterHub does the user authentication, starts the container, and redirects the user to the container. The user's NextCloud data is also bind-mounted by JupyterHub.
+
+The service is running on `bluewhale.dkrz.de` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://bluewhale.dkrz.de/diva`. The other notebooks can be reached at `https://bluewhale.dkrz.de/divavip` and `https://bluewhale.dkrz.de/python`. To login there, you need a `POST` request sending `vre_username`, `vre_displayname`, `service_auth_token` and `vre_URL`.
+
+For testing, there is a HTML login form available at `https://bluewhale.dkrz.de/diva/locallogin` (same for `divavip` and `python`).
+
+
+## Useful info and mounts
+
+What will be mounted into the JupyterHub (defined in docker-compose.yml): 
+
+* Synchronized NextCloud user directories. Mounted from `HOST_WHERE_ARE_USERDIRS` (DKRZ: `/scratch/vre/sync_from_athens/nextcloud_data`) to `/usr/share/userdirectories/`.
+* JupyterHub config file. Mounted from `/root/erddap/jupyterhub_config.py` to `/srv/jupyterhub/jupyterhub_config.py`.
+* Docker socket, needed to spawn containers. Mounted from `/var/run/docker.sock` to the same location inside the container.
+
+What will be mounted into the spawned containers (defined in jupyterhub_config.py, setting `c.DockerSpawner.volumes`, via the dict `volume_mounts`):
+
+* The user's directory. Mounted from `HOST_WHERE_ARE_USERDIRS` (GRNET: `/scratch/vre/sync_from_athens/nextcloud_data/<username>/`) to `/home/jovyan/work/nextcloud_sync`. 
+  * The location inside the spawned container can be changed (defined by `USERDIR_IN_CONTAINER`), but we don't recommend changing it, as this might confuse the users.
+
+
 ## Before deploying DIVA
 
 The user data (NextCloud data) should already be in place before starting the deployment. Currently, we run DIVA on a server at DKRZ, far away from the other VRE servers at GRNET. That's why mounting the data via NFS was not an option, so we synchronize the data, which means, we actually create copies and try to keep the copies in sync (the users have to do that by clicking `sync` in the workspace).
