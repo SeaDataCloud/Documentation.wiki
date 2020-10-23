@@ -74,8 +74,8 @@ mkdir /root/erddap
 cd /root/erddap
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/docker-compose.yml
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/jupyterhub_config.py
-wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/env-jellyfish
-mv env-jellyfish .env
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/erddap/env-erddap
+mv env-erddap.env
 ```
 
 Changes to docker-compose.yml:
@@ -131,9 +131,10 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 docker ps -a | grep erddap
 ```
 
-* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/locallogin, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
-* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/locallogin, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
-
+* Can you login locally at https://vre3.argo.grnet.gr/erddap/locallogin, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
+* Can you login locally at https://vre3.argo.grnet.gr/erddap/locallogin, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
+* Next, try logging in from the dashboard. For this, there must be a form on the dashboard that sends the user to this instance via POST.
+* A container called `erddap-vre_xyzxyz` should be spawned, and be healthy soon too.
 
 ## Maintenance
 
