@@ -176,7 +176,7 @@ upstream jhub_web {
 
 ## Items
 
-### Login
+### JupyterHub Login
 
 We must allow POST requests to `/hub/login` for the JupyterHub instances, to allow logging in users.
 
@@ -203,4 +203,31 @@ Now, to allow us developers/admins local logins, we add a route from a different
         proxy_pass http://jhub_web/erddap/hub/login;
         ...
     }
+```
+
+
+### JupyterHub SSL settings for WebSockets
+
+See: https://jupyterhub.readthedocs.io/en/stable/reference/config-proxy.html
+
+```
+# From:
+# https://jupyterhub.readthedocs.io/en/stable/reference/config-proxy.html
+# top-level http config for websocket headers
+# If Upgrade is defined, Connection = upgrade
+# If Upgrade is empty, Connection = close
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+```
+
+Then, inside the locations:
+
+```
+        # According to
+        # https://jupyterhub.readthedocs.io/en/stable/reference/config-proxy.html
+        # websocket headers
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
 ```
