@@ -128,7 +128,7 @@ vi .env
 
 **Docker-compose and JupyterHub config need no changes.** To be sure, make sure the URL used for authentication is included in the WHITELIST_AUTH env value in docker-compose.yml. In the jupyterhub_config.py, make sure that the section with ERDDAP-specific config, is excluded via `if False`.
 
-* Pull the diva notebook image: 
+* Pull the diva notebook image (for possible more recent versions, check by for the `DOCKER_JUPYTER_IMAGE` value inside the .env file! JupyterHub is not able to pull it by itself, so you must pull it manually.)
 
 ```
 docker pull abarth/divand-jupyter:2020-08-31T0716-501
@@ -146,6 +146,8 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 
 ```
 cd /root/revproxy
+vi proxy.conf
+# add locations for this service to config
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
@@ -176,5 +178,31 @@ wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/d
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/env-diva-vip
 mv env-diva-vip .env
 # same changes to .env!!
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+
+cd /root/revproxy
+vi proxy.conf
+# add locations for this service to config
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+## Adding a Notebook for R and Python... as not everyone is familiar with julia!
+
+Similar steps as above. The same jupyterhub_config is used. You need to pull another image - check by for the `DOCKER_JUPYTER_IMAGE` value inside the .env file! JupyterHub is not able to pull it by itself, so you must pull it manually.
+
+```
+mkdir /root/notebook_python_and_r
+cd /root/notebook_python_and_r
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/jupyternotebooks/docker-compose.yml # almost the same as for diva
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/jupyterhub_config.py           # same as for diva
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/jupyternotebooks/env-r-and-python
+mv env-r-and-python .env
+# same changes to .env!!
+docker pull jupyter/r-notebook:15a66513da301
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+
+cd /root/revproxy
+vi proxy.conf
+# add locations for this service to config
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
