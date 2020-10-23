@@ -2,6 +2,80 @@
 
 (Last changed 20201023)
 
+
+## Before deploying DIVA
+
+The user data (NextCloud data) should already be in place before starting the deployment. Currently, we run DIVA on a server at DKRZ, far away from the other VRE servers at GRNET. That's why mounting the data via NFS was not an option, so we synchronize the data, which means, we actually create copies and try to keep the copies in sync (the users have to do that by clicking `sync` in the workspace).
+
+If you run DIVA on a VM with NFS-mounted NextCloud data, you mainly have to adapt `USERDIR_TEMPLATE_HOST` in the `.env` file (further below).
+
+
+### Operating on synchronized data
+
+Make sure you have the synchronized user data ready. On bluewhale it sits in `/scratch/vre/sync_from_athens/nextcloud_data/`, but you can use any other location - just make sure you specify it in `HOST_WHERE_ARE_USERDIRS` in the .env file.
+
+The value of `USERDIR_TEMPLATE_HOST` should be `/{raw_username}`, so that the directories named `<username>` are mounted.
+
+This is how it should look:
+
+```
+[alice@bluewhale ~]$ ls -lpah /scratch/vre/sync_from_athens/nextcloud_data
+total 4.0K
+drwxr-xr-x. 15 vre  vre  4.0K Oct 20 16:26 ./
+drwxr-xr-x.  5 root root   92 Sep 14 10:39 ../
+drwxrwxr-x. 13 vre  vre   230 Oct 21 01:48 vre_tomandjerrymarineidorgcgfqwt7j/ # one user
+drwxr-xr-x.  2 vre  vre     6 Oct  1 10:04 vre_bugsbunnymarineidorgy4773w8y/   # another user
+...
+```
+
+Inside the user directories, their content should be directly visible:
+```
+[alice@bluewhale ~]$ ls -lpah /scratch/vre/sync_from_athens/nextcloud_data/vre_tomandjerrymarineidorgcgfqwt7j/
+total 8.0K
+drwxrwxr-x. 13 vre vre  230 Oct 21 01:48 ./
+drwxr-xr-x. 15 vre vre 4.0K Oct 20 16:26 ../
+drwxrwxr-x.  3 vre vre   86 Oct 20 03:12 BioQC_test_data/
+drwxrwxr-x.  6 vre vre   68 Sep 25 13:29 ERDDAP_test_data/
+drwxrwxr-x.  2 vre vre    6 Sep 25 13:29 Imports/
+drwxrwxr-x.  2 vre vre    6 Sep 25 13:29 Results/
+drwxrwxr-x.  5 vre vre  112 Sep 25 13:29 webODV_test_data/
+drwxrwxr-x.  2 vre vre   81 Sep 28 10:13 Work/
+...
+```
+
+### Operating on NFS-mounted data
+
+Make sure you have the NFS-mounted user data ready. On GRNET's VMs it sits in `/mnt/sdc-nfs-data/`, but you can use any other location - just make sure you specify it in `HOST_WHERE_ARE_USERDIRS` in the .env file.
+
+The value of `USERDIR_TEMPLATE_HOST` should be `/{raw_username}/files`, so that the subdirectories called `files` inside directories named `<username>` are mounted.
+
+When peeking into a user directory, you should see `/files`, and only in there, the actual contents:
+
+```
+[root@snf-7990 ~]# ls -lpah /mnt/sdc-nfs-data/vre_tomandjerrymarineidorgcgfqwt7j/
+total 20K
+drwxrwxr-x  5 33 33 4.0K Sep 25 11:23 ./
+drwxrwx--- 36 33 33 4.0K Oct 23 13:15 ../
+drwxrwxr-x 13 33 33 4.0K Oct 21 17:56 files/
+...
+
+[root@snf-7990 ~]# ls -lpah /mnt/sdc-nfs-data/vre_tomandjerrymarineidorgcgfqwt7j/files
+total 52K
+drwxrwxr-x 13 33 33 4.0K Oct 21 17:56 ./
+drwxrwxr-x  5 33 33 4.0K Sep 25 11:23 ../
+drwxrwxr-x  2 33 33 4.0K Sep 21 09:59 BioQC_test_data/
+drwxrwxr-x  6 33 33 4.0K Sep 21 10:08 ERDDAP_test_data/
+drwxrwxr-x  2 33 33 4.0K Sep 21 09:59 Imports/
+drwxrwxr-x  2 33 33 4.0K Sep 21 09:59 Results/
+drwxrwxr-x  5 33 33 4.0K Sep 21 10:00 webODV_test_data/
+drwxrwxr-x  2 33 33 4.0K Sep 28 08:12 Work/
+...
+```
+
+
+
+## Deployment step-by-step
+
 * Create home dir called `diva` (wherever you have your service directories, e.g. /root/diva)
 * Download the docker-compose.yml, the jupyterhub_config.py and the environment file.
   * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/docker-compose.yml
