@@ -177,3 +177,24 @@ upstream jhub_web {
         proxy_redirect vre3.argo.grnet.gr https://vre3.argo.grnet.gr;
     }
 ```
+
+
+## Items
+
+### Login
+
+We must allow POST requests to `/hub/login` for the JupyterHub instances, to allow logging in users.
+
+However, we want to disallow GET requests to the same route, as they show the JupyterHub login HTML form. After logging out of the JupyterHub, the user is redirected there, and we want to avoid VRE users to see that login form, as it's not the VRE login form. So we'd like to redirect users back to the main VRE page.
+
+```
+    location = /erddap/hub/login {
+
+        if ($request_method = GET ) {
+           return 302 https://vre.seadatanet.org;
+        }
+
+        proxy_pass http://jhub_web/erddap/hub/login$1$is_args$args;
+        ...
+    }
+```
