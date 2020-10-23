@@ -115,7 +115,13 @@ docker pull registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20201022
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
-* Now deploy the reverse proxy, without which the service cannot be reached from outside!
+* Now deploy the reverse proxy, without which the service cannot be reached from outside! See: https://github.com/SeaDataCloud/Documentation/wiki/Reverse-Proxy
+* After every restart of erddap, make sure to restart the revproxy too!
+
+```
+cd /root/revproxy
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
 
 ## Testing the deployment
 
@@ -125,8 +131,8 @@ docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 docker ps -a | grep erddap
 ```
 
-* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
-* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/hub/login, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
+* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/locallogin, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
+* Can you login locally at https://jellyfish.argo.grnet.gr/erddap/locallogin, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
 
 
 ## Maintenance
