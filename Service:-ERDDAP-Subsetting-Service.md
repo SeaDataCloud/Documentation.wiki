@@ -4,23 +4,22 @@
 
 For every user, a ERDDAP container is started by a JupyterHub instance. JupyterHub does the user authentication, starts the container, and redirects the user to the container. The user's NextCloud data is also bind-mounted by JupyterHub.
 
-The service is running on `vre3.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://vre3.argo.grnet.gr/erddap`
+The service is running on `vre3.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://vre3.argo.grnet.gr/erddap`. To login there, you need a `POST` request sending `vre_username`, `vre_displayname`, `service_auth_token` and `vre_URL`.
+
+For testing, there is a HTML login form available at `https://vre3.argo.grnet.gr/erddap/locallogin`.
+
 
 ## Useful info and mounts
 
 What will be mounted into the JupyterHub (defined in docker-compose.yml): 
 
-* NFS-Mounted NextCloud user directories. Mounted from `/mnt/sdc-nfs-data/` to `/usr/share/userdirectories/`.
-  * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS`, which contains all the users' directories. 
+* NFS-Mounted NextCloud user directories. Mounted from `HOST_WHERE_ARE_USERDIRS` (GRNET: `/mnt/sdc-nfs-data/`) to `/usr/share/userdirectories/`.
 * JupyterHub config file. Mounted from `/root/erddap/jupyterhub_config.py` to `/srv/jupyterhub/jupyterhub_config.py`.
-* Docker socket, needed to spawn containers. Mounted from `/var/run/docker.sock` to the same location inside the container).
-
+* Docker socket, needed to spawn containers. Mounted from `/var/run/docker.sock` to the same location inside the container.
 
 What will be mounted into the spawned containers (defined in jupyterhub_config.py, setting `c.DockerSpawner.volumes`, via the dict `volume_mounts`):
 
-* The user's directory. Mounted from `/mnt/sdc-nfs-data/<username>/files` to `/nextcloud`. 
-  * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS` (`/mnt/sdc-nfs-data/`), which contains all the users' directories, and `USERDIR_TEMPLATE_HOST`, which defines the user-specific part of the path: `/{raw_username}/files` in case the original NextCloud data is used (e.g. via NFS-mount or directly from disk), which is the case here, as we run ERDDAP on one of GRNET's VMs with NFS-mount, or `/{raw_username}` if the synchronized NextCloud data is used. 
-  * The location inside the spawned container can be chosen, it is defined by `USERDIR_IN_CONTAINER`, but we don't recommend changing it, as this might confuse the users.
+* The user's directory. Mounted from `HOST_WHERE_ARE_USERDIRS` (GRNET: `/mnt/sdc-nfs-data/<username>/files`) to `/nextcloud`, where ERDDAP expects it. 
 
 We used to have to mount the webapps and the service data, but since 20201023 they are included in the image.
 
@@ -35,8 +34,18 @@ Some info:
 
 ## Before deploying ERDDAP
 
-The NFS-mounted user data (NextCloud data) should already be in place before starting the deployment. So make sure you have the NFS-mounted user data
-ready `/mnt/sdc-nfs-data/`. This is how it should look:
+The user data (NextCloud data) should already be in place before starting the deployment. Currently, we run ERDDAP on a server at GRNET, located close to the other VRE servers at GRNET. That's why we are mounting the data via NFS.
+
+If you run DIVA on a VM with synchronized (rather than NFS-mounted) NextCloud data, you mainly have to adapt `USERDIR_TEMPLATE_HOST` in the `.env` file (further below).
+
+
+### Operating on NFS-mounted data
+
+Make sure you have the NFS-mounted user data ready. On GRNET's VMs it sits in `/mnt/sdc-nfs-data/`, but you can use any other location - just make sure you specify it in `HOST_WHERE_ARE_USERDIRS` in the .env file.
+
+The value of `USERDIR_TEMPLATE_HOST` should be `/{raw_username}/files`, so that the subdirectories called `files` inside directories named `<username>` are mounted.
+
+This is how it should look:
 
 ```
 [root@snf-7990 ~]# ls -lpah /mnt/sdc-nfs-data/
@@ -53,11 +62,66 @@ drwxrwxr-x   2   33 1000 4.0K Sep 15 09:15 files_external/
 -rw-rw-r--   1   33 1000    0 Sep 14 12:46 .ocdata
 -rw-rw-r--   1   33 1000 6.7M Oct 20 15:18 owncloud.db
 drwxrwxr-x   4   33 1000 4.0K Sep 17 15:07 vre_tomandjerrymarineidorgcgfqwt7j/ # one user
-drwxrwxr-x   4   33 1000 4.0K Sep 25 05:54 vre_bugsbunnymarineidorgy4773w8y/   # another user (...)
+drwxrwxr-x   4   33 1000 4.0K Sep 25 05:54 vre_bugsbunnymarineidorgy4773w8y/   # another user
+(...)
 ```
 
-* **Important:** If you mount then on a different path, you must later adapt the value for `HOST_WHERE_ARE_USERDIRS` to that path in `.env`
-* **Important:** If you don't use the NFS-mounted NextCloud data, but synchronized (i.e. copied) data, you must change the `USERDIR_TEMPLATE_HOST` to `/{raw_username}`. Also you must make sure that the synchronization is triggered, by the user (clicking on "sync" in the workspace, or by some cronjob).
+When peeking into a user directory, you should see `/files`, and only in there, the actual contents:
+
+```
+[root@snf-7990 ~]# ls -lpah /mnt/sdc-nfs-data/vre_tomandjerrymarineidorgcgfqwt7j/
+total 20K
+drwxrwxr-x  5 33 33 4.0K Sep 25 11:23 ./
+drwxrwx--- 36 33 33 4.0K Oct 23 13:15 ../
+drwxrwxr-x 13 33 33 4.0K Oct 21 17:56 files/
+...
+
+[root@snf-7990 ~]# ls -lpah /mnt/sdc-nfs-data/vre_tomandjerrymarineidorgcgfqwt7j/files
+total 52K
+drwxrwxr-x 13 33 33 4.0K Oct 21 17:56 ./
+drwxrwxr-x  5 33 33 4.0K Sep 25 11:23 ../
+drwxrwxr-x  2 33 33 4.0K Sep 21 09:59 BioQC_test_data/
+drwxrwxr-x  6 33 33 4.0K Sep 21 10:08 ERDDAP_test_data/
+drwxrwxr-x  2 33 33 4.0K Sep 21 09:59 Imports/
+drwxrwxr-x  2 33 33 4.0K Sep 21 09:59 Results/
+drwxrwxr-x  5 33 33 4.0K Sep 21 10:00 webODV_test_data/
+drwxrwxr-x  2 33 33 4.0K Sep 28 08:12 Work/
+...
+```
+
+
+### Operating on synchronized data
+
+In case you operate on sychnronized data, make sure you have the sync in place. On bluewhale the synchronized data sits in `/scratch/vre/sync_from_athens/nextcloud_data/`, but you can use any other location - just make sure you specify it in `HOST_WHERE_ARE_USERDIRS` in the .env file.
+
+The value of `USERDIR_TEMPLATE_HOST` should be `/{raw_username}`, so that the directories named `<username>` are mounted (without a `/files` subdirectory).
+
+This is how it should look:
+
+```
+[alice@bluewhale ~]$ ls -lpah /scratch/vre/sync_from_athens/nextcloud_data
+total 4.0K
+drwxr-xr-x. 15 vre  vre  4.0K Oct 20 16:26 ./
+drwxr-xr-x.  5 root root   92 Sep 14 10:39 ../
+drwxrwxr-x. 13 vre  vre   230 Oct 21 01:48 vre_tomandjerrymarineidorgcgfqwt7j/ # one user
+drwxr-xr-x.  2 vre  vre     6 Oct  1 10:04 vre_bugsbunnymarineidorgy4773w8y/   # another user
+...
+```
+
+Inside the user directories, their content should be directly visible:
+```
+[alice@bluewhale ~]$ ls -lpah /scratch/vre/sync_from_athens/nextcloud_data/vre_tomandjerrymarineidorgcgfqwt7j/
+total 8.0K
+drwxrwxr-x. 13 vre vre  230 Oct 21 01:48 ./
+drwxr-xr-x. 15 vre vre 4.0K Oct 20 16:26 ../
+drwxrwxr-x.  3 vre vre   86 Oct 20 03:12 BioQC_test_data/
+drwxrwxr-x.  6 vre vre   68 Sep 25 13:29 ERDDAP_test_data/
+drwxrwxr-x.  2 vre vre    6 Sep 25 13:29 Imports/
+drwxrwxr-x.  2 vre vre    6 Sep 25 13:29 Results/
+drwxrwxr-x.  5 vre vre  112 Sep 25 13:29 webODV_test_data/
+drwxrwxr-x.  2 vre vre   81 Sep 28 10:13 Work/
+...
+```
 
 
 ## Deployment step-by-step
