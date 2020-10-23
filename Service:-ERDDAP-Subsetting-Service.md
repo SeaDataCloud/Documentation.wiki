@@ -4,9 +4,7 @@
 
 For every user, a ERDDAP container is started by a JupyterHub instance. JupyterHub does the user authentication, starts the container, and redirects the user to the container. The user's NextCloud data is also bind-mounted by JupyterHub.
 
-The service is running on `jellyfish.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://jellyfish.argo.grnet.gr/erddap`
-
-Note: Will soon be moved to `vre3.argo.grnet.gr`!
+The service is running on `vre3.argo.grnet.gr` as plain http. We are using the nginx proxy on port 443 for the SSL termination, so ERDDAP is accessible on `https://vre3.argo.grnet.gr/erddap`
 
 ## Useful info and mounts
 
@@ -20,15 +18,11 @@ What will be mounted into the JupyterHub (defined in docker-compose.yml):
 
 What will be mounted into the spawned containers (defined in jupyterhub_config.py, setting `c.DockerSpawner.volumes`, via the dict `volume_mounts`):
 
-* ERDDAP webapps, provided by Leo. Mounted from `/home/vre/erddap_servicedata/erddap-webapps` to `/opt/tomcat8/webapps`.
-  * The location on the host can be chosen, it is defined by `HOST_WHERE_IS_ERDDAP_DATA/erddap-webapps`.
-  * The location in the spawned container is fixed. ERDDAP expects it there and will fail if not found.
-* ERDDAP service data, provided by Leo. Mounted from `/home/vre/erddap_servicedata` to `/service_data`.
-  * The location on the host can be chosen, it is defined by `HOST_WHERE_IS_ERDDAP_DATA`.
-  * The location in the spawned container is fixed. ERDDAP expects it there and will fail if not found.
 * The user's directory. Mounted from `/mnt/sdc-nfs-data/<username>/files` to `/nextcloud`. 
   * The location on the host can be chosen, it is defined by `HOST_WHERE_ARE_USERDIRS` (`/mnt/sdc-nfs-data/`), which contains all the users' directories, and `USERDIR_TEMPLATE_HOST`, which defines the user-specific part of the path: `/{raw_username}/files` in case the original NextCloud data is used (e.g. via NFS-mount or directly from disk), which is the case here, as we run ERDDAP on one of GRNET's VMs with NFS-mount, or `/{raw_username}` if the synchronized NextCloud data is used. 
   * The location inside the spawned container can be chosen, it is defined by `USERDIR_IN_CONTAINER`, but we don't recommend changing it, as this might confuse the users.
+
+We used to have to mount the webapps and the service data, but since 20201023 they are included in the image.
 
 
 Some info:
@@ -68,39 +62,6 @@ drwxrwxr-x   4   33 1000 4.0K Sep 25 05:54 vre_bugsbunnymarineidorgy4773w8y/   #
 
 ## Deployment step-by-step
 
-
-* Create a directory where to store the service data (readonly, I think, TODO CHECK). In Athens, we use `/home/vre/erddap_servicedata`.
-* **Important:** If you use a different directory, you must change `HOST_WHERE_IS_ERDDAP_DATA` in `.env` later on!
-
-```
-mkdir /home/vre/erddap_servicedata
-cd /home/vre/erddap_servicedata/
-```
-
-* Get the the data needed by the service (called `erddap_webapps.tar.gz`, 978 MB):
- * Either download the data (Leo Bruvry-Lagadec, mailto:Leo.Bruvry.Lagadec@ifremer.fr).
- * Or copy it from the previous deployments, e.g. from jellyfish (in `/home/vre/erddap_servicedata/erddap_webapps.tar.gz`). If you have SSH access to GRNET's VMs, you can `scp` the data:
-
-```
-# download from jellyfish:
-scp -i ~/.ssh/id_rsa_2 root@jellyfish.argo.grnet.gr:/home/vre/erddap_servicedata/erddap_webapps.tar.gz ./
-# upload to new vm (change FQDM of course!):
-scp -i ~/.ssh/id_rsa_2 ./erddap_webapps.tar.gz root@vre3.argo.grnet.gr:/home/vre/erddap_servicedata/
-```
-
-* Check the MD5 checksum: Should be `7dba2aafb8836844190798905cd9c62d` (on 20201020)
-
-```
-md5sum /home/vre/erddap_servicedata/erddap_webapps.tar.gz 
-```
-
-* Uncompress the data
-
-```
-cd /home/vre/erddap_servicedata/
-tar xvfz /home/vre/erddap_servicedata/erddap_webapps.tar.gz
-```
-
 * Create home dir called `erddap` (wherever you have your service directories, e.g. `/root/erddap`)
 
 ```
@@ -133,7 +94,6 @@ Changes to .env:
 * Change the value of `HOST_NAME` to the FQDM of the machine where erddap will be reachable (replace  `jellyfish.argo.grnet.gr`).
 * Other values **may** have to change in case you use different paths than in this guide, e.g.:
   * `HOST_WHERE_ARE_USERDIRS` in case you **don't** have the NextCloud data in `/mnt/sdc-nfs-data/`
-  * `HOST_WHERE_IS_ERDDAP_DATA` in case you **don't** have the ERDDAP service data in `home/vre/erddap_servicedata/`+
   * ... (just look :)) ...
 
 
@@ -146,7 +106,7 @@ openssl rand -hex 32    # result goes into .env, for CRYPT_KEY!
 * Pull the ERDDAP image
 
 ```
-docker pull registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20200812
+docker pull registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20201022
 ```
 
 * Start the service
