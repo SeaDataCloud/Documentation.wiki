@@ -1,34 +1,83 @@
 # DIVA service (GHER-ULiège)
 
+(Last changed 20201023)
 
-* Create a home directory for DIVA, call it `vrediva`, and add the `docker-compose.yml` (https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/docker-compose.yml), which needs to be adapted
-* Also add the `jupyterhub_config.py` (https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/jupyterhub_config.py), which also needs some adaptations.
-* Pull the diva notebook image, using `docker pull abarth/divand-jupyterhub:latest` [TODO: Ideally we have a tag with a date, so we can control the update, and always know which image is running]. (Note, in case someone is confused: The image is called "divand-jupyterhub", but this image does not contain the actual hub, rather it contains the Notebook!)
-* FOR TEST RUN: Create a directory called "johndoe_sync" inside your sync target directory (`/path/to/sync_target/`), place a few test files into it, and chown it all to 1000:100. (In the real setup, this folder will be created by the synchronization server, so the JupyterHub can relay on an existing directory).
+* Create home dir called `diva` (wherever you have your service directories, e.g. /root/diva)
+* Download the docker-compose.yml, the jupyterhub_config.py and the environment file.
+  * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/docker-compose.yml
+  * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/jupyterhub_config.py
+  * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/env-diva
 
-Changes in the docker-compose.yml:
+```
+mkdir /root/diva_normal
+cd /root/diva_normal
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/docker-compose.yml
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/jupyterhub_config.py
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/env-diva
+mv env-diva .env
+```
 
-* FOR TEST RUN: Replace the JupyterHub image name by `registry-sdc.argo.grnet.gr/simple-jhub:20190917`
-* Bind-mount the sync target directory (where the NextCloud data is synced to) to `usr/share/userdirectories/`, by adapting the path `/path/to/sync_target/` in the line `- /path/to/sync_target/:/usr/share/userdirectories/:rw` so it matches the path to the sync target on your machine.
-* Bind-mount ssh key+cert into the container, by replacing each occurrence of these paths so they match the paths to the SSL certs on your machine: `/path/to/ssl/certs/cert_and_chain.crt` and `/path/to/ssl/private/priv.key`.
-* The cert_and_chain file should also contain the private key added to the top of the chain file.
-* Run `openssl rand -hex 32`and use the value as the environment variable `JUYPTERHUB_CRYPT_KEY`, which is needed for the Authentication package (see https://jupyterhub.readthedocs.io/en/stable/reference/authenticators.html#authentication-state for more info).
-* [TODO: Need to push the JHub image to registry!]
-
-Changes in the jupyterhub_config.py:
-
-* Bind-mount the user's sync folder. In the dict called `c.DockerSpawner.volumes`, adapt the path `/path/to/sync/target` so it matches the path to your sync target. Note that this **has** to be an absolute path, starting with `/` and not with `./`. Otherwise JupyterHub will fail to spawn a container (`docker.errors.APIError: 400 Client Error: Bad Request ("create ./xxx/xxx: "./xxx/xxx" includes invalid characters for a local volume name, only "[a-zA-Z0-9][a-zA-Z0-9_.-]" are allowed. If you intended to pass a host directory, use absolute path")`).
-* FOR TEST RUN with DummyAuthenticator: Change the `c.JupyterHub.authenticator_class = 'webdavauthenticator.WebDAVAuthenticator'` to `c.JupyterHub.authenticator_class = 'dummyauthenticator.DummyAuthenticator'`, and add a line `c.DummyAuthenticator.password = "your-pw-of-choice"` (with a password of your choice here). 
-* Add a secure password of your choice to `c.WebDAVAuthenticator.admin_pw = 'XXXXXXX'`, so you can test logging in locally without Marine-ID and WebDAV.
-* Make sure the master server's FQDN is included in the `c.WebDAVAuthenticator.allowed_webdav_servers = ["https://bla", "https://foo"]`. TODO: Do that via an env!
-* Do not adapt the paths to the SSL certs! (These are the paths inside the containers, so they are always the same)
-* If you're not okay with running as 100 (e.g. because your synchronization is not run as user uid=1000, your synced data is not readable/writable by 1000, OR if you have other concerns about using uid 1000), you can change the UID under which DIVA runs, by adapting the "XXX" in line `c.DockerSpawner.environment = {'NB_UID' : 'xxx'}`. Make sure you uncomment that line, plus the line `#c.DockerSpawner.extra_create_kwargs = {'user' : '0'}`
-* [TODO Forgot anything?]
+* Make some changes to the environment file:
+  * Change the value of `ADMIN_PW` to some value of your choice (replace foo).
+  * Change the value of `JUPYTERHUB_CRYPT_KEY` to the result of running `openssl rand -hex 32` (replace foo).
+  * Change the value of `HOST_NAME` to the FQDM of the machine where diva will be reachable.
+  * Other values _may_ have to change in case you use different paths than in this guide, e.g. `HOST_WHERE_ARE_USERDIRS` in case you don't have the NextCloud data in `/scratch/vre/sync_from_athens/nextcloud_data`, `USERDIR_TEMPLATE_HOST` in case you want to mount a subdirectory of the user directories in there, ...
 
 
-Did we succeed?
+```
+openssl rand -hex 32
+vi .env
+```
 
-* TEST RUN: Go to https://hour-host:80/ and try to login with username `johndoe` and the password you configured in `jupyterhub_config.py`. You should be able to login, and to view your created testfile.
-DIVA:
-* https://seahorse.org/ should show the JupyterHub login page. You should be able to login using a set of test credentials (you would have set the test credentials in jupyter-config.py)
+**Docker-compose and JupyterHub config need no changes.** To be sure, make sure the URL used for authentication is included in the WHITELIST_AUTH env value in docker-compose.yml. In the jupyterhub_config.py, make sure that the section with ERDDAP-specific config, is excluded via `if False`.
 
+* Pull the diva notebook image: 
+
+```
+docker pull abarth/divand-jupyter:2020-08-31T0716-501
+```
+
+* Start the service
+
+```
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+* Now deploy or restart the reverse proxy, without which the service cannot be reached from outside! See: https://github.com/SeaDataCloud/Documentation/wiki/Reverse-Proxy
+* After every restart of erddap, make sure to restart the revproxy too!
+
+
+```
+cd /root/revproxy
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+## Testing the deployment
+
+* Hub must be healthy! That takes about a minute.
+
+```
+docker ps -a | grep erddap
+
+```
+
+* Can you login locally at https://bluewhale.dkrz.de/diva/locallogin, using any name, and the `ADMIN_PW` ? (In this case, no data is available)
+* Can you login locally at https://bluewhale.dkrz.de/diva/locallogin, using an existing VRE name, and the `ADMIN_PW` ? (In this case, data should be availble)
+* Next, try logging in from the dashboard. For this, there must be a form on the dashboard that sends the user to this instance via `POST`.
+* A container called `diva-vre_xyzxyz` should be spawned, and be healthy soon too.
+
+
+## Adding a VIP instance
+
+Once you successfully deployed diva, do the same again for **VIP** DIVA, which provides more memory.
+
+```
+mkdir /root/diva_vip
+cd /root/diva_vip
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/docker-compose.yml.vip
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/jupyterhub_config.py
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/diva/env-diva-vip
+mv env-diva-vip .env
+# same changes to .env!!
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
