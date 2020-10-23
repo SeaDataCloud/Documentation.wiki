@@ -101,9 +101,6 @@ drwxrwxr-x  2 33 33 4.0K Sep 28 08:12 Work/
 
 * Create home dir called `diva` (wherever you have your service directories, e.g. /root/diva)
 * Download the docker-compose.yml, the jupyterhub_config.py and the environment file.
-  * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/docker-compose.yml
-  * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/jupyterhub_config.py
-  * https://github.com/SeaDataCloud/vre-config/blob/master/services/diva/env-diva
 
 ```
 mkdir /root/diva_normal
