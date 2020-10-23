@@ -179,11 +179,13 @@ docker pull registry-sdc.argo.grnet.gr/ifr-sdn-subset-service:20201022
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
-* Now deploy the reverse proxy, without which the service cannot be reached from outside! See: https://github.com/SeaDataCloud/Documentation/wiki/Reverse-Proxy
+* Now deploy or update the reverse proxy, without which the service cannot be reached from outside! See: https://github.com/SeaDataCloud/Documentation/wiki/Reverse-Proxy
 * After every restart of erddap, make sure to restart the revproxy too!
 
 ```
 cd /root/revproxy
+vi proxy.conf
+# add locations for this service to config
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
 ```
 
