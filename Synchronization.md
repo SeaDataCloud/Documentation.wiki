@@ -1,8 +1,8 @@
 # Install synchronization service
 
-The synchronization service copies the data from NextCloud to the processing machines and back, using unison. If this machine also runs processing services (not just dashboard and nextcloud), the synchronization has to be done with a local directory too. In that case follow the steps for local sync in addition to the rest.
+The synchronization service copies the data from NextCloud to the processing machines and back, using unison.
 
-The remote nodes are all machines on which processing services are run. (TODO: If some sites have several processing nodes which share one file system, possible only one of these should be used for syncing - but this has to be tested with Sebastian, as I am not sure how the dashboard figures out where to sync to, right now).
+Currently, all three GRNET machines share the user data via NFS mount - no synchronisation needed. Synchronization is only needed with the DKRZ server that runs DIVA, DIVA-VIP and the Python and R Jupyter Notebooks.
 
 
 ## Steps on "master server"
@@ -13,14 +13,14 @@ The remote nodes are all machines on which processing services are run. (TODO: I
 
 We assume that you deploy the services in `/opt/vre`. In Athens, we use `/root`.
 
-* Create a home directory for this service, called `syncer` (in Athens, we use `syncerhome`).
+* Create a home directory for this service, called `syncer`.
 * Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it
 * Add the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
 
 ```
 # We assume the services run in /opt
-mkdir /opt/vre/syncer
-#mkdir /root/syncerhome # at GRNET
+mkdir /opt/vre/syncer  # at STFC
+#mkdir /root/syncer    # at GRNET
 
 cd /opt/vre/syncer 
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/docker-compose.yml
@@ -52,31 +52,22 @@ Unison needs to login to the remote servers via SSH to copy files to/from there.
 
 ```
 cd /opt/vre/syncer/    # at STFC
-# cd /root/syncerhome/ # at GRNET
+# cd /root/syncer/     # at GRNET
 ssh-keygen -t rsa -b 2048 -f vre-sync-key
 ssh-copy-id -i ./vre-sync-key vre@<remotehost>
-
-# to test:
-#ssh -i ./vre-ssh-key vre@the-service-node
-#exit
 ```
 
-### Future: All To Be Run As 1000! (ignore for now)
-
-* NOT YET Create user 1000 and group 100.
-* NOT YET WIP Possibly set a password for user vre (to enable `ssh-keycopy`)
+To test this:
 
 ```
-# NOT YET
-#sudo groupadd -g 100 vre
-#sudo useradd -u 1000 -m vre -g vre
-## or: sudo useradd -u 1000 -m vre -g 100
-#chown 1000:100 /root/syncer/.unison
+ssh -i ./vre-ssh-key vre@the-service-node
+exit
 ```
+
 
 ### Configure syncer
 
-Adapt the `remotehosts.json` file to contain each service node that needs to receive user data:
+Adapt the remotehosts.json file to contain each service node that needs to receive user data (i.e. currently only bluewhale):
 
 * `servername`: This is the name of the server where the data is bein synced to. This can be any string, e.g. to designate a server that has just an IP.
 * `site`: This is the site where the server runs. This can be any string, but will be part of the URL to be called [TODO CHECK]
@@ -86,12 +77,17 @@ Adapt the `remotehosts.json` file to contain each service node that needs to rec
 
 Changes to `docker-compose.yml`:
 
+TODO MOVE TO ENV
+
 * Bind-mount the nextcloud user data (probably `/opt/vre/dashboard/nextcloud_data`) to `/srv/syncer/source/`.
 * Bind mount `/opt/vre/syncer/.unison` to `/var/www/.uninson`
 * Bind-mount this server's SSL keys into the container. **[TODO]** Chain needed, or just the certificate? --> Krish is testing!
 * Bind-mount the SSH private key (with which you can ssh-login to the service machines, probably `/opt/vre/syncer/vre-rsync-key`) to `/srv/syncer/KEYS/privkey`.
-* Adapt the env variable `LOCAL_URL_FOR_FORM`: No longer needed, this was for testing using an actual form...
 * Adapt the env variable `WHITELIST_SERVERS`: Add all the server to which data must be synced, as comma-separated list without spaces.
+
+
+
+
 
 
 ## Steps on "remote server(s)"
@@ -186,7 +182,7 @@ wget -O- http://orca.dkrz.de:5000/sync/bidirectional/dkrz/bluewhale/fritz/confli
 ## Checkout logs
 
 ```
-docker logs syncerhome_syncer_1
+docker logs syncer_syncer_1
 ```
 
 ## Possible errors
@@ -241,7 +237,7 @@ Now pull on the server where it runs (sdc-test.argo.grnet.gr):
 ```
 # on sdc-test
 docker pull registry-sdc.argo.grnet.gr/syncer_wsgi:XXXX
-cd /root/syncerhome
+cd /root/syncer
 vi docker-compose.yml # adapt tag
 
 ```
@@ -287,7 +283,7 @@ ls -lpah /home/vre/.unison
 Then the syncer
 
 ```
-docker exec -it syncerhome_syncer_1 /bin/bash
+docker exec -it syncer_syncer_1 /bin/bash
 ls -lpah /var/www/.unison
 rm -rf /var/www/.unison/*
 l/s -lpah /var/www/.unison
@@ -325,7 +321,7 @@ Do you see all the files...
 ## How to run a test
 
 ```
-docker exec -it syncerhome_syncer_1 /bin/bash
+docker exec -it syncer_syncer_1 /bin/bash
 pip install requests --user
 python
 import requests
