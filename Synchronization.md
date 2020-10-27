@@ -93,26 +93,105 @@ Changes to `.env`:
 
 * `DATA_PATH` should be the absolute path to the data to be synced, on the machine where the syncer runs.
 * `PUBLIC_KEY_SSH_RSYNC`: SSH private key, created above, with which you can ssh-login to the remote machine. Probably `/opt/vre/syncer/vre-rsync-key`.
-* `SSL_PRIVATE_KEY`, `SSL_CERT_CHAIN`: Absolute paths to this server's SSL key and certificate.
-  * **[TODO]** Chain needed, or just the certificate? --> Krish is testing!
-  * **[TODO]** Still needed at all? Behind rev proxy?
 * `THIS_SITE=` **[TODO]**
 * `THIS_HOST=` **[TODO]**
 * `PATH_TO_HEALTHCHECKS`: Where the healthcheck_nginx.sh can be found.
 
 
-* START!! TODO
+
+Start the service:
+
+```
+docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+### Add to revproxy
+
+Now add this config to the reverse proxy and restart the reverse proxy:
+
+```
+vi /root/revproxy/nginx.conf     # at GRNET
+vi /opt/vre/revproxy/nginx.conf  # at STFC
+```
+
+Add this upstream to the upstream section on top:
+
+```
+upstream up_sync {
+    server syncer_proxy:80;
+}
+```
+
+Add this location to the locations section below:
+
+```
+    # exact match for efficiency - this should handle all requests.
+    location = /sync/bidirectional/ {
+        proxy_pass http://up_sync;
+        limit_except POST {
+            deny all;
+        }
+        add_header match sync-exact;
+        proxy_set_header Host  $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # From: https://www.nginx.com/blog/websocket-nginx/
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+    }
+
+    # fallback just in case (should no be necessary):
+    location ^~ /sync/ {
+        proxy_pass http://up_sync;
+        limit_except POST {
+            deny all;
+        }
+        add_header match sync;
+        proxy_set_header Host  $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # From: https://www.nginx.com/blog/websocket-nginx/
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+    }
+```
+
+This also works, but it is less efficient, because it matches the route via regex matching (`~`), so nginx must look for longer. The above uses exact matching (`=`) and prefix-matching (`^~`), so it should be matched faster.
+
+```
+    location  ~ /sync/(.*)$ {
+        proxy_pass http://up_sync/sync/$1$is_args$args;
+        limit_except POST {
+            deny all;
+        }
+        add_header match sync;
+        proxy_set_header Host  $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # From: https://www.nginx.com/blog/websocket-nginx/
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+    }
+```
+
+Now restart the revproxy. It has to be restarted every time a service was restarted, otherwise nginx does not find the upstream.
+
+```
+cd /root/revproxy      # at GRNET
+cd /opt/vre/revproxy   # at STFC
+docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
+```
 
 
 ## Steps on "remote server(s)"
 
-**This part is to be installed on the "remote server"** (where the services run, and do not have access to the NextCloud data directly or via NFS). It is needed by (almost) all services, esp. ODV and DIVA (others will follow).
+**This part is to be installed on the "remote server"** (where the services run, and do not have access to the NextCloud data directly or via NFS). Currently, all three GRNET machines share the user data via NFS mount - no synchronisation needed. Synchronization is only needed with the DKRZ server that runs DIVA, DIVA-VIP and the Python and R Jupyter Notebooks.
 
 The syncer will run as a linux user that will run the synchronisation. Ideally, use uid 1000, as Jupyter Notebooks and many other existing docker images run as uid 1000 by default. (If you do not use user 1000, you'll need some additional settings in the DIVA setup, described below).  We suggest the name `vre`.
 
 ### Unison linux user
 
-* Create a linux user
+* Create a linux user `vre`.
 * Allow this user to login via SSH on this host.
 * Probably need to open port 22, too.
 
@@ -292,6 +371,7 @@ ls -lpah /home/vre/.unison
 ```
 
 Then restart it:
+
 ```
 # on sdc-test
 docker-compose down && docker-compose up -d && docker-compose logs --tail=100 -f
@@ -374,11 +454,13 @@ resp.content
 
 # API
 
+Merret, 20201027
+
 * Only works via `POST`
-* Apparently, only the nginx accepts requests (on port 80, as we did not switch on https)
 * Returns http 200, 409 or 500!
-* Syncer (flask application) exposes port 5000 inside the docker network `vredash`, but I do keep getting a connection refuses on it.
-* Syncer_proxy (nginx server) exposes - ???? In nginx conf, it listens on 80
+* Apparently, only the nginx (`syncer_proxy`) accepts requests.
+* Syncer (flask application) exposes port 5000 inside the docker network `vredash`, but this might not be needed at all, as the proxy communicates with it using wsgi socket. Also, I'm not sure there's actually a http server inside `syncer` container...
+* Syncer_proxy (nginx server) exposes port 80 (unless we switch on SSL termination, but this is done by the main revproxy).
 
 ```
 # inside syncer_proxy container:
