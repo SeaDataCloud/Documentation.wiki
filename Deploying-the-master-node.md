@@ -55,21 +55,37 @@ docker network create vre_proxy
 
 See https://github.com/SeaDataCloud/Documentation/wiki/Service:-Dashboard-and-Workspace
 
+
+### Reverse proxy
+
+See https://github.com/SeaDataCloud/Documentation/wiki/Reverse-Proxy
+
+
 ### Synchronization service
 
 See https://github.com/SeaDataCloud/Documentation/wiki/Synchronization
+
 
 ### ODV
 
 See where?
 
-### Log shipping
-
-See https://github.com/SeaDataCloud/Documentation/wiki/Log-Shipping
 
 ### File selector
 
 See https://github.com/SeaDataCloud/Documentation/wiki/Service:-Fileselector
+
+
+### Monitoring and Health Status
+
+See where??
+
+
+### Log shipping
+
+Currently not being used! Skip this!
+
+See https://github.com/SeaDataCloud/Documentation/wiki/Log-Shipping
 
 
 
