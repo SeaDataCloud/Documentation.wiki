@@ -101,7 +101,7 @@ Changes to `.env`:
 * `PATH_TO_HEALTHCHECKS`: Where the healthcheck_nginx.sh can be found.
 
 
-
+* START!! TODO
 
 
 ## Steps on "remote server(s)"
@@ -190,6 +190,32 @@ wget -O- http://orca.dkrz.de:5000/sync/bidirectional/dkrz/bluewhale/fritz/confli
 # Yeah!
 
 ```
+
+# Testing the syncer
+
+Prepare a test file on the main host (near the NextCloud data):
+
+```
+# at GRNET:
+mkdir /mnt/sdc-nfs-data/vre_simonebeauvoir
+mkdir /mnt/sdc-nfs-data/vre_simonebeauvoir/files
+echo "blabla" /mnt/sdc-nfs-data/vre_simonebeauvoir/files/created_on_original.txt
+```
+
+Then run:
+
+```
+docker exec -it syncer_syncer_1 /bin/bash
+curl -X POST --data "site=athina&host=sdc-test&username=vre_kroesus" http://localhost:5000//sync/bidirectional/
+apt-get install curl
+# Cannot install curl
+```
+```
+docker exec -it vrehome_dashboard_1 /bin/bash
+curl -X POST --data "site=athina&host=sdc-test&username=vre_kroesus" http://syncer_proxy:5000//sync/bidirectional/
+# Connection refused
+```
+
 
 # Troubleshooting / Maintenance
 
@@ -343,4 +369,54 @@ username='vre_pillepalle' #  username='all_users'
 resp = requests.post('http://syncer_proxy/sync/bidirectional/', data=dict(site='hamburg', host='bluewhale', username=username))
 resp
 resp.content
+```
+
+
+# API
+
+* Only works via `POST`
+* Apparently, only the nginx accepts requests (on port 80, as we did not switch on https)
+* Returns http 200, 409 or 500!
+* Syncer (flask application) exposes port 5000 inside the docker network `vredash`, but I do keep getting a connection refuses on it.
+* Syncer_proxy (nginx server) exposes - ???? In nginx conf, it listens on 80
+
+```
+# inside syncer_proxy container:
+docker exec -it syncer_syncer_proxy_1 /bin/bash
+curl -X POST --data "site=athina&host=sdc-test&username=vre_xxx" http://localhost:80/sync/bidirectional/
+```
+
+```
+# inside vre dashboard container:
+docker exec -it vrehome_dashboard_1 /bin/bash
+apt-get install wget
+wget --post-data 'site=athina&host=sdc-test&username=vre_xxx' http://syncer_proxy:80/sync/bidirectional/
+cat index.html 
+# Hello! Sync between here and host vre_kroesus (user sdc-test) at site athina No conflicts occurred. Successful synchronization; everything is up-to-date now.
+```
+
+From outside (now with https!):
+
+* This runs into revproxy on port 443
+* This is proxy_passed to port 80 on the upstream, which is `syncer_proxy`
+
+```
+curl -X POST --data "site=athina&host=sdc-test&username=vre_xxx" https://vre.seadatanet.org/sync/bidirectional/
+```
+
+
+## Bidirectional (unison):
+
+```
+curl -X POST --data "site=athina&host=sdc-test&username=vre_xxx" http://syncer_proxy:80/sync/bidirectional/
+curl -X POST --data "site=athina&host=sdc-test&username=vre_xxx" http://syncer_proxy:80/sync/bidirectional/conflict/prefer_newer
+curl -X POST --data "site=athina&host=sdc-test&username=vre_xxx" http://syncer_proxy:80/sync/bidirectional/conflict/prefer_central
+curl -X POST --data "site=athina&host=sdc-test&username=vre_xxx" http://syncer_proxy:80/sync/bidirectional/conflict/prefer_replica
+```
+
+## One direction (rsync):
+
+```
+curl -X POST --data "site=athina&host=sdc-test&username=vre_kroesus" http://syncer_proxy:80/sync/to_remote/
+curl -X POST --data "site=athina&host=sdc-test&username=vre_kroesus" http://syncer_proxy:80/sync/from_remote/
 ```
