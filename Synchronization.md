@@ -14,8 +14,7 @@ Currently, all three GRNET machines share the user data via NFS mount - no synch
 We assume that you deploy the services in `/opt/vre`. In Athens, we use `/root`.
 
 * Create a home directory for this service, called `syncer`.
-* Add the docker-compose (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/docker-compose.yml) into it
-* Add the config file about the remote hosts (https://github.com/SeaDataCloud/vre-config/blob/master/services/synchronizer/remotehosts.json)
+* Download the docker-compose, the config file and the environment file
 
 ```
 # We assume the services run in /opt
@@ -25,11 +24,22 @@ mkdir /opt/vre/syncer  # at STFC
 cd /opt/vre/syncer 
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/docker-compose.yml
 wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/remotehosts.json
+
+# STFC:
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/env-stfc 
+mv env-stfc .env
+
+# GRNET:
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/services/synchronizer/env-grnet
+mv env-grnet .env
 ```
+
+The docker-compose file needs no changes (just make sure that `WHITELIST_SERVERS` contains all the server to which data must be synced, as comma-separated list without spaces). The other two files need some changes - see below.
+
 
 ### Unison directory
 
-This will contain the unison archive files, as they need to be persisted and should not be gone if a container has to be recreated.
+This will contain the unison archive files. They should not be gone if a container has to be recreated. That's why we create them on the host and bind-mount them.
 
 * Create a directory `.unison`.
 * Chown it. 
@@ -41,12 +51,15 @@ mkdir /opt/vre/syncer/.unison       # at STFC
 chown 33:33 /opt/vre/syncer/.unison # at STFC
 ```
 
+**[TODO]** Add a section on this whole permissions thingy!!
+
+
 ### SSH key for Unison
 
-Unison needs to login to the remote servers via SSH to copy files to/from there.
+The Unison tool needs to login to the remote servers via SSH to copy files to/from there.
 
-* Create OpenSSH key pair (to be used by unison to log via SSH into the remote nodes).
-* Make sure the private key has only permissions by the user themselves (`0400` or `0600`), otherwise SSH will complain --> seems to be ok by default.
+* Create OpenSSH key pair (to be used by Unison to log via SSH into the remote nodes).
+* Make sure the private key has only permissions by the user themselves (`0400` or `0600`), otherwise SSH will complain. This seems to be ok by default.
 * Copy the public key to the remote nodes.
 * Check that you can ssh-login to those nodes by using that key. (The service node operators should tell you the username which you should use to login, probably `vre`). 
 
@@ -60,31 +73,32 @@ ssh-copy-id -i ./vre-sync-key vre@<remotehost>
 To test this:
 
 ```
-ssh -i ./vre-ssh-key vre@the-service-node
+ssh -i ./vre-ssh-key vre@<remotehost>
 exit
 ```
 
 
 ### Configure syncer
 
-Adapt the remotehosts.json file to contain each service node that needs to receive user data (i.e. currently only bluewhale):
+Adapt the remotehosts.json file. It must contain each service node that needs to receive user data (i.e. currently only bluewhale):
 
-* `servername`: This is the name of the server where the data is bein synced to. This can be any string, e.g. to designate a server that has just an IP.
-* `site`: This is the site where the server runs. This can be any string, but will be part of the URL to be called [TODO CHECK]
-* `url`: This is the FQDN (e.g. "jellyfish.argo.grnet.gr")
-* `user`: The name of the user that runs the services on the remote server to which you want to sync (should be `vre`, but ask the admin of the remote server).
+* `url`: This is the FQDN of the remote server (e.g. `jellyfish.argo.grnet.gr`, `bluewhale.dkrz.de`).
+* `user`: The name of the user that runs the services on the remote server to which you want to sync. This should be `vre` (but ask the admin of the remote server to be sure).
 * `dir`: Directory where synced data should be stored to on the remote server.
+* `servername`: Arbitary string. This is a name/label for the server where the data is being synced to. **[TODO] What for?**
+* `site`: Arbitrary string. This is a name/label for the site where the server runs, e.g. `grnet` or `stfc`. This can be any string, but will be part of the URL to be called **[TODO CHECK]**
 
-Changes to `docker-compose.yml`:
 
-TODO MOVE TO ENV
+Changes to `.env`:
 
-* Bind-mount the nextcloud user data (probably `/opt/vre/dashboard/nextcloud_data`) to `/srv/syncer/source/`.
-* Bind mount `/opt/vre/syncer/.unison` to `/var/www/.uninson`
-* Bind-mount this server's SSL keys into the container. **[TODO]** Chain needed, or just the certificate? --> Krish is testing!
-* Bind-mount the SSH private key (with which you can ssh-login to the service machines, probably `/opt/vre/syncer/vre-rsync-key`) to `/srv/syncer/KEYS/privkey`.
-* Adapt the env variable `WHITELIST_SERVERS`: Add all the server to which data must be synced, as comma-separated list without spaces.
-
+* `DATA_PATH` should be the absolute path to the data to be synced, on the machine where the syncer runs.
+* `PUBLIC_KEY_SSH_RSYNC`: SSH private key, created above, with which you can ssh-login to the remote machine. Probably `/opt/vre/syncer/vre-rsync-key`.
+* `SSL_PRIVATE_KEY`, `SSL_CERT_CHAIN`: Absolute paths to this server's SSL key and certificate.
+  * **[TODO]** Chain needed, or just the certificate? --> Krish is testing!
+  * **[TODO]** Still needed at all? Behind rev proxy?
+* `THIS_SITE=` **[TODO]**
+* `THIS_HOST=` **[TODO]**
+* `PATH_TO_HEALTHCHECKS`: Where the healthcheck_nginx.sh can be found.
 
 
 
