@@ -4,55 +4,77 @@ On each server, we use nginx as reverse proxy.
 
 Make sure that you have valid SSL certificates. We assume them to be located in `/root/cert`.
 
-Also, make sure you have the health check monitoring ... **TODO** . We assume them to be located in `/var/vre-health/vre-health.json`.
+Also, you eventually will need the have the health check monitoring files ready in `/var/vre-health/vre-health.json`. Please ask Themis for documentation of this!
 
 ## Deployment step-by-step
 
-```
-mkdir /root/revproxy
-cd /root/revproxy
-vi docker-compose.yml
-vi proxy.conf
+We assume that you deploy the services in /opt/vre. In Athens, we use /root.
+
+Create a home directory for the reverse proxy:
 
 ```
+mkdir /root/revproxy     # at GRNET
+mkdir /opt/vre/revproxy  # at STFC
 
-Content:
-
-```
-version: '3.3'
-
-services:
-    nginx:
-        image: nginx:1.19.3
-        volumes:
-            - /root/cert:/root/cert:ro
-            - /root/revproxy/proxy.conf:/etc/nginx/conf.d/default.conf
-            - ../HEALTH/healthcheck_nginx.sh:/bin/healthcheck.sh
-            #- /var/vre-health/vre-health.json:/srv/vre/vre_health.json:ro
-        ports:
-            - 80:80
-            - 443:443
-        networks:
-          - vre_net
-        healthcheck:
-            test: ["CMD", "/bin/healthcheck.sh"]
-            interval: 60s
-            timeout: 30s
-            retries: 5
-
-networks:
-    vre_net:
-        external:
-            name: vre
+cd /opt/vre/revproxy
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/docker-compose.yml
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/favicon-vre.ico
+mv favicon-vre.ico favicon.ico
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/env-grnet
+mv env-grnet .env
 ```
 
-
-Config:
+Download the config file, depending on which is your machine/which services you're running:
 
 ```
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/proxy.conf.main
+mv proxy.conf.main proxy.conf
+# Dashboard, NextCloud, ODV, Fileselector, Syncer
 
-# HERE: UPSTREAMS
-# HERE: UPGRADE THINGY TODO
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/proxy.conf.jelly
+mv proxy.conf.jelly proxy.conf
+# BioQC, Deltares-Visualisation
+
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/proxy.conf.vre3
+mv proxy.conf.vre3 proxy.conf
+# IFEMER-ERDDAP
+
+wget https://raw.githubusercontent.com/SeaDataCloud/vre-config/master/revproxy/proxy.conf.blue
+mv proxy.conf.blue proxy.conf
+# DIVA, and other JupyterNotebooks
+```
+
+The config should be fine the way it is, and contain all the necessary sections, at least for vre.seadatanet.org. For safety, we will (try to) write the relevant config for each service in the service's section, too. See below for some help on the config.
+
+The .env has to be modified, in case its values are not correct yet:
+
+* `PATH_TO_HEALTHCHECKS`: Absolute path to directory where healthcheck_nginx.sh can be found (`/root/HEALTH` or `/opt/vre/HEALTH`).
+* `SSL_PRIVATE_KEY` and `SSL_CERT_CHAIN`: Absolute paths to the SSL private key and the SSL certificate (probably `/root/SECURITY/ssl/certs/xxx.key` or something like that)
+
+
+Basically, you can now start the proxy.
+
+```
+cd /root/revproxy     # at GRNET
+cd /opt/vre/revproxy  # at STFC
+docker-compose up -d && docker-compose logs --tail=100 -f
+```
+
+### Config
+
+This is the structure of the config file:
+
+
+```
+#################
+### upstreams ###
+#################
+
+# Lots of upstream definitions here, depending on which services run on this VM!
+
+###############
+### generic ###
+###############
 
 server {
       listen      80 default;
@@ -84,8 +106,9 @@ server {
     add_header Strict-Transport-Security max-age=15768000;
     access_log  /var/log/nginx/host.access.log  main;
 
-
-    # HERE: LOCATIONS
+    #################
+    ### locations ###
+    #################
 
     # Healthcheck TODO
     location = /healthcheck.json {
@@ -101,6 +124,9 @@ server {
 
 
 ### Upstreams / Locations:
+
+
+* MOVE TO ERDDAP SECTION
 
 ERDDAP on vre3:
 
